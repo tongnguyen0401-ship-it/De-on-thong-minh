@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Quiz lý thuyết Chương 3 · Cơ sở lý thuyết điều khiển mờ · 2 đề</title>
+<style>
+:root {
+  --paper: #f5f3eb;
+  --card: #fffcf6;
+  --white: #fffefa;
+  --dark: #122c24;
+  --pine: #17513f;
+  --muted: #4e6258;
+  --line: #d9dfd5;
+  --pale: #e4f2ea;
+  --right: #15533b;
+  --wrong: #862e27;
+  --wrong-bg: #f9e9e5;
+  --marked: #f8edcb;
+  --marked-text: #60491c;
+  --focus: #1765a0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--dark); background: var(--paper); line-height: 1.55; }
+button, input { font: inherit; }
+button { color: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .55; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+.header { background: var(--dark); color: #fcf9eb; }
+.header-top { display: flex; align-items: center; justify-content: space-between; padding: 17px 0; gap: 12px; border-bottom: 1px solid #40594d; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 650; font-size: .89rem; }
+.brand-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; color: var(--dark); background: #d8e8bc; font-weight: 850; }
+.save-status { font-size: .8rem; color: #d4e2d5; display: flex; align-items: center; gap: 8px; text-align: right; }
+.save-status::before { content: ""; flex: 0 0 6px; height: 6px; border-radius: 100%; background: #b9d49d; }
+.hero { padding: 30px 0 28px; }
+.chapter { margin: 0 0 4px; color: #d8e8bc; font-weight: 700; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; }
+h1, .score-title { font-family: "Georgia", "DejaVu Serif", serif; font-weight: 600; }
+h1 { color: #fffdf4; margin: 0; font-size: clamp(2rem, 4.1vw, 3.28rem); letter-spacing: -.035em; line-height: 1.15; }
+.exams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 580px; gap: 9px; padding: 0 0 22px; }
+.exam-tab { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border-radius: 11px; border: 1px solid #63786a; background: transparent; color: #f1f5e8; padding: 10px 13px; }
+.exam-tab:hover { background: #254437; }
+.exam-tab[aria-pressed="true"] { background: #e3edcd; color: var(--dark); border-color: #e3edcd; }
+.exam-tab:focus-visible { outline-color: #d8e8bc; }
+.exam-tab strong { display: block; font-size: .96rem; }
+.exam-tab small { display: block; font-size: .75rem; }
+.tab-count { white-space: nowrap; font-size: .74rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 314px; align-items: start; gap: 20px; margin-block: 24px; }
+.panel { border: 1px solid var(--line); border-radius: 17px; background: var(--card); }
+.main-panel { min-width: 0; padding: 26px; }
+.sidebar { min-width: 0; padding: 19px; position: sticky; top: 15px; }
+.question-top { display: flex; justify-content: space-between; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 15px; }
+.question-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.question-index { font-size: .84rem; font-weight: 780; color: var(--pine); }
+.type-label { border-radius: 20px; background: #e9efe6; color: var(--pine); padding: 3px 9px; font-size: .74rem; font-weight: 725; }
+.type-label.calc { color: var(--marked-text); background: var(--marked); }
+.stem { font-size: clamp(1.13rem, 2vw, 1.42rem); line-height: 1.44; margin: 0 0 17px; font-weight: 720; letter-spacing: -.018em; scroll-margin-top: 15px; overflow-wrap: anywhere; }
+.stem:focus, .score-title:focus, .feedback:focus { outline: none; }
+.context { background: #f0f3eb; border: 1px solid #d6ded2; border-left: 4px solid #608568; border-radius: 10px; padding: 12px 14px; margin-bottom: 17px; color: #263c30; font-size: .92rem; }
+.context h3 { font-size: .85rem; font-weight: 800; color: var(--pine); margin: 0 0 4px; }
+.context p { margin: 0; }
+.table-scroll { overflow-x: auto; }
+.cue-table { min-width: min(100%, 345px); margin: 10px 0 1px; border-collapse: collapse; font-size: .86rem; }
+.cue-table th, .cue-table td { padding: 4px 9px; border: 1px solid #c7d6cc; text-align: center; }
+.cue-table th { background: #e1eade; }
+.cue-table td { background: var(--white); }
+.options { display: grid; gap: 8px; }
+.choice { position: relative; display: flex; align-items: baseline; gap: 11px; border-radius: 10px; border: 1px solid #d3ddd2; background: var(--white); padding: 9px 12px; min-height: 47px; overflow-wrap: anywhere; cursor: pointer; }
+.choice:hover { border-color: #688673; }
+.choice:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.letter { flex: 0 0 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 7px; color: var(--pine); background: #e9efe7; font-weight: 800; font-size: .83rem; }
+.choice.is-selected { border-color: #377658; box-shadow: inset 0 0 0 1px #377658; background: #f2f8ef; }
+.choice.is-selected .letter, .choice.is-correct .letter { background: var(--pine); color: #fff; }
+.choice.is-correct { border-color: #719f80; background: var(--pale); }
+.choice.is-wrong { border-color: #b7766b; background: var(--wrong-bg); }
+.choice.is-wrong .letter { background: var(--wrong); color: #fff; }
+.choice.is-disabled { cursor: default; }
+.choice.is-disabled:not(.is-selected, .is-correct, .is-wrong):hover { border-color: #d3ddd2; }
+.choice.is-disabled input { pointer-events: none; }
+.choice-tag { font-size: .73rem; font-weight: 750; flex-shrink: 0; margin-left: auto; align-self: center; color: var(--right); }
+.is-wrong .choice-tag { color: var(--wrong); }
+.feedback { margin-top: 16px; padding: 12px 15px; border-radius: 10px; background: var(--pale); color: #1d4835; }
+.feedback.wrong { background: var(--wrong-bg); color: var(--wrong); }
+.feedback.blank { background: #f0f0e9; color: var(--dark); }
+.feedback .feedback-title { font-weight: 800; margin: 0 0 4px; }
+.feedback p { margin: 0; }
+.solution-steps { margin: .45rem 0 0; padding-left: 1.55rem; }
+.solution-steps li + li { margin-top: .4rem; }
+.solution-steps li::marker { font-weight: 700; }
+.question-block + .question-block { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 26px; }
+.question-check { display: flex; justify-content: flex-end; margin-top: 16px; }
+.group-navigation { border-top: 1px solid var(--line); padding-top: 20px; }
+.actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.actions-right { display: flex; flex-wrap: wrap; margin-left: auto; gap: 8px; }
+.action { border: 1px solid #bacabd; border-radius: 9px; min-height: 43px; padding: 8px 13px; font-size: .86rem; font-weight: 740; background: transparent; color: var(--pine); }
+.action:not(:disabled):hover { background: #e8f0e8; }
+.action.primary { background: var(--pine); border-color: var(--pine); color: #fffefa; }
+.action.primary:not(:disabled):hover { background: #0d3c2b; }
+.action.small { padding: 5px 10px; min-height: 34px; }
+.jump-link { display: none; font-size: .82rem; color: var(--pine); font-weight: 720; }
+.sidebar h2 { font-size: 1.02rem; margin: 0 0 8px; }
+.progress-caption { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: var(--muted); font-size: .82rem; }
+.progress-caption strong { color: var(--pine); font-size: .88rem; font-variant-numeric: tabular-nums; }
+progress { width: 100%; height: 7px; display: block; margin-block: 5px 15px; border: 0; border-radius: 9px; background: #e4e9df; color: var(--pine); overflow: hidden; }
+progress::-webkit-progress-bar { background: #e4e9df; border-radius: 9px; }
+progress::-webkit-progress-value { background: var(--pine); border-radius: 9px; }
+progress::-moz-progress-bar { background: var(--pine); border-radius: 9px; }
+.grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.cell { display: grid; place-content: center; min-height: 30px; padding: 0; border-radius: 6px; background: var(--white); border: 1px solid #d0d9cf; color: #344e40; font-size: .73rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.cell:hover { border-color: var(--pine); }
+.cell[aria-current="true"] { outline: 2px solid var(--pine); outline-offset: 1px; }
+.cell[aria-current="true"]:focus-visible { outline: 3px solid var(--focus); }
+.cell.selected, .swatch.selected { color: var(--marked-text); background: var(--marked); border-color: #d7bb7a; }
+.cell.correct, .swatch.correct { color: var(--right); background: var(--pale); border-color: #93b7a0; }
+.cell.wrong, .swatch.wrong { color: var(--wrong); background: var(--wrong-bg); border-color: #d7a59c; }
+.legend { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 4px; margin: 13px 0 15px; font-size: .74rem; color: var(--muted); }
+.legend span { display: flex; gap: 4px; align-items: center; }
+.swatch { width: 10px; height: 10px; background: var(--white); border: 1px solid #d0d9cf; border-radius: 3px; }
+.side-actions { display: grid; gap: 7px; }
+.side-actions .action { padding-inline: 5px; width: 100%; }
+.text-action { background: none; border: none; color: var(--muted); padding: 6px 5px; font-size: .81rem; min-height: 35px; }
+.text-action:hover { color: var(--dark); text-decoration: underline; }
+.score-title { font-size: 2rem; line-height: 1.2; margin: 4px 0 15px; }
+.score-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.score-card { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; color: var(--muted); font-size: .83rem; }
+.score-card strong { display: block; font-size: clamp(1.35rem, 3vw, 1.8rem); font-variant-numeric: tabular-nums; color: var(--pine); }
+.score-card.correct { background: var(--pale); }
+.score-card.wrong { background: var(--wrong-bg); }
+.score-card.wrong strong { color: var(--wrong); }
+.score-review { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+.score-review h3 { font-size: .91rem; margin: 0 0 7px; }
+.score-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.score-nav .cell { width: 33px; min-height: 33px; }
+.foot { color: var(--muted); font-size: .79rem; border-top: 1px solid #d6dfd5; padding: 12px 0 24px; }
+dialog { border: 1px solid var(--line); border-radius: 15px; padding: 21px; max-width: min(410px, calc(100% - 32px)); background: var(--card); color: var(--dark); box-shadow: 0 18px 72px #182a2660; }
+dialog::backdrop { background: #10261f9e; }
+dialog h2 { margin: 0 0 8px; font-size: 1.22rem; }
+dialog p { margin: 0 0 15px; }
+dialog form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+sub, sup { line-height: 0; }
+@media (max-width: 860px) {
+  .wrap { width: calc(100% - 32px); }
+  .layout { grid-template-columns: minmax(0, 1fr) 265px; gap: 13px; }
+  .sidebar { padding: 14px; }
+  .main-panel { padding: 20px; }
+  .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+}
+@media (max-width: 660px) {
+  .wrap { width: calc(100% - 24px); }
+  .layout { grid-template-columns: 1fr; margin-block: 12px 18px; }
+  .sidebar { position: static; }
+  .main-panel { padding: 15px; }
+  .hero { padding: 24px 0 20px; }
+  .header-top { padding-block: 11px; }
+  .exams { padding-bottom: 14px; }
+  .exam-tab { padding: 8px; flex-wrap: wrap; column-gap: 5px; row-gap: 2px; }
+  .tab-count { font-size: .69rem; }
+  .exam-tab { align-content: start; }
+  .jump-link { display: inline; }
+  .choice-tag { display: none; }
+  .cell { min-height: 33px; }
+}
+@media (max-width: 410px) {
+  .exams { gap: 5px; }
+  .exam-tab { padding: 7px 6px; }
+  .grid .cell { font-size: .69rem; }
+  .actions .action { padding: 7px 8px; font-size: .8rem; }
+  .actions-right { gap: 5px; }
+}
+.question-ref{display:block;margin-top:8px;font-size:.78rem;color:#456351}.quiz-table{margin:0 0 14px}.quiz-table caption{text-align:left;padding:4px 0 7px;font-weight:600}</style>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <div class="header-top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> Ôn tập trắc nghiệm</div>
+      <span class="save-status" id="storage-status">Tiến độ lưu trên thiết bị này</span>
+    </div>
+    <div class="hero">
+      <p class="chapter">Chương 3 · Ôn lý thuyết</p>
+      <h1>Cơ sở lý thuyết điều khiển mờ</h1>
+    </div>
+    <nav class="exams" id="exam-tabs" aria-label="Chọn đề"></nav>
+  </div>
+</header>
+<main class="wrap layout" id="workspace">
+  <section class="panel main-panel" id="stage" aria-label="Khu vực làm bài"></section>
+  <aside class="panel sidebar" id="question-palette" aria-label="Điều hướng câu hỏi"></aside>
+</main>
+<footer class="wrap foot">Nguồn ôn tập · Bản tóm tắt Chương 3 – Cơ sở lý thuyết điều khiển mờ.</footer>
+<noscript><p class="wrap">Bạn cần bật JavaScript trong trình duyệt để làm quiz.</p></noscript>
+<dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-text">
+  <h2 id="confirmation-title"></h2>
+  <p id="confirmation-text"></p>
+  <form method="dialog">
+    <button type="submit" class="action" value="cancel" autofocus>Quay lại</button>
+    <button type="submit" class="action primary" id="confirm-action" value="confirm"></button>
+  </form>
+</dialog>
+<script>
+"use strict";
+
+const DATA = {"questions":[{"id":1,"exam":1,"calculation":false,"stem":"Một kỹ thuật viên mô tả cách vận hành bằng câu “nếu áp suất hơi cao thì giảm nhẹ độ mở van”. Đặc điểm nào giúp đưa kinh nghiệm này vào bộ điều khiển mờ?","correct":"D","options":{"A":"Dùng tần suất hỏng van làm độ đúng của tất cả các luật.","B":"Gán cho mỗi tên gọi một giá trị đo duy nhất rồi bỏ các giá trị lân cận.","C":"Xác định chính xác phương trình động học rồi lấy các hệ số làm nhãn.","D":"Biểu diễn các khái niệm ngôn ngữ bằng tập mờ rồi liên kết chúng thành luật."},"explanation":"“Hơi cao” và “giảm nhẹ” đều có thể được mô tả bằng mức thuộc. Luật NẾU… THÌ… nối điều kiện quan sát được với tác động theo kinh nghiệm của người vận hành.","source":"1","stimulus":""},{"id":2,"exam":1,"calculation":false,"stem":"Hai nhãn được thiết kế như sau: “cao” tăng dần theo đầu vào, còn “trung bình” mạnh nhất ở giữa và yếu dần về cả hai phía. Cặp dạng hàm nào phù hợp theo đúng thứ tự?","correct":"C","options":{"A":"Gaussian và chữ Z.","B":"Gaussian và sigmoid tăng.","C":"Sigmoid tăng và Gaussian.","D":"Chữ Z và sigmoid tăng."},"explanation":"Nhãn “cao” mang tính một hướng. Nhãn “trung bình” cần vùng trung tâm có mức thuộc lớn nên có thể dùng Gaussian, chuông hoặc tam giác.","source":"8","stimulus":""},{"id":3,"exam":1,"calculation":false,"stem":"Một tổ khảo sát lặp lại nhiều lần việc đánh giá cùng một mức nhiệt u₀ và ghi số lần u₀ được xếp vào nhãn “nóng”. Tổ đang dùng cách xác định hàm liên thuộc nào?","correct":"D","options":{"A":"Học bằng mạng nơ-ron.","B":"Thiết kế bằng kinh nghiệm của một chuyên gia.","C":"Hợp thành hai quan hệ mờ.","D":"Thống kê mờ."},"explanation":"Thống kê mờ ước lượng mức thuộc tại u₀ bằng tỉ số giữa số lần được xếp vào nhãn và tổng số lần đánh giá u₀.","source":"9","stimulus":""},{"id":4,"exam":1,"calculation":false,"stem":"Cho hai tập khác rỗng X và Y. Một quan hệ mờ từ X đến Y được định nghĩa là gì?","correct":"B","options":{"A":"Một hàm liên thuộc chỉ xác định trên X.","B":"Một tập con mờ của tích Descartes X × Y.","C":"Một tập con rõ của hợp X ∪ Y.","D":"Một cặp tập mờ riêng biệt, một trên X và một trên Y."},"explanation":"Mỗi phần tử của miền quan hệ là một cặp có thứ tự (x,y). Quan hệ mờ gán một mức liên hệ trong [0,1] cho từng cặp.","source":"10","stimulus":""},{"id":5,"exam":1,"calculation":false,"stem":"Đã có nhiều đường trung gian cho cặp (u,w). Nếu thêm một đường mới mà các đường cũ giữ nguyên, mức hợp thành MAX–MIN của cặp ấy có thể thay đổi thế nào?","correct":"D","options":{"A":"Giữ nguyên hoặc giảm.","B":"Luôn giảm vì có thêm một lần lấy min.","C":"Luôn tăng dù đường mới yếu hơn.","D":"Giữ nguyên hoặc tăng."},"explanation":"Giá trị mới là max giữa kết quả cũ và mức của đường mới. Một đường yếu hơn chưa thay thế được đường mạnh nhất hiện có.","source":"11","stimulus":""},{"id":6,"exam":1,"calculation":false,"stem":"Để kết luận B ⊆ A đối với hai tập mờ trên cùng miền, điều kiện nào phải đúng với mọi u?","correct":"B","options":{"A":"μB(u) + μA(u) = 1.","B":"μB(u) ≤ μA(u).","C":"μA(u) ≤ μB(u).","D":"μB(u) &lt; μA(u) tại ít nhất một u."},"explanation":"Tập nằm trong có mức thuộc không vượt mức thuộc của tập chứa ở bất kỳ điểm nào. Dấu bằng được phép, kể cả khi hai tập trùng nhau.","source":"4","stimulus":""},{"id":7,"exam":1,"calculation":false,"stem":"Điều kiện nào làm một hàm liên thuộc trở thành hàm đặc trưng của một tập rõ?","correct":"A","options":{"A":"Tại mọi phần tử, hàm chỉ nhận 0 hoặc 1.","B":"Mọi giá trị của hàm đều nằm trong đoạn từ 0 đến 1.","C":"Hàm bằng 0 ở cả hai đầu của miền xét.","D":"Hàm đạt 1 tại ít nhất một phần tử."},"explanation":"Đặc trưng của tập rõ là quyết định có hoặc không tại từng phần tử. Chỉ biết hàm nhận giá trị trong [0, 1] vẫn cho phép trường hợp thuộc một phần.","source":"2.1–2.2","stimulus":""},{"id":8,"exam":1,"calculation":false,"stem":"Theo cách gọi trong bản tóm tắt, vai trò của “giỏi” trong phán đoán “Bạn An là sinh viên giỏi” là gì?","correct":"B","options":{"A":"Tín hiệu điều khiển suy ra từ một tiền đề.","B":"Thuộc tính mờ được gán cho đối tượng đang xét.","C":"Số nguyên biểu thị mức liên thuộc của An.","D":"Toán tử kết hợp hai quan hệ."},"explanation":"Phán đoán dạng “x là a” gán thuộc tính a cho đối tượng x. Ở đây “giỏi” là thuộc tính có thể biểu diễn bằng các mức độ khác nhau.","source":"12.1","stimulus":""},{"id":9,"exam":1,"calculation":false,"stem":"Ký hiệu ∫ trong cách viết A = ∫ μA(x)/x cho biết điều gì về tập đang biểu diễn?","correct":"A","options":{"A":"Các phần tử x được xét trên một miền liên tục.","B":"Đang lấy trung bình mức thuộc trên toàn miền.","C":"Đầu ra của biểu thức là trọng tâm của A.","D":"Diện tích dưới hàm liên thuộc đã được tính xong."},"explanation":"Đây là ký hiệu tập hợp để gắn mỗi x trên miền liên tục với mức thuộc của nó. Muốn tính diện tích hoặc trọng tâm phải đặt một phép tính riêng.","source":"3.2","stimulus":""},{"id":10,"exam":1,"calculation":false,"stem":"Cho tập mờ A, tập đầy đủ E và tập rỗng ∅ trên cùng miền. Cặp biểu thức nào đều bằng A theo quy ước max–min?","correct":"B","options":{"A":"A ∩ E và A ∩ ∅.","B":"A ∩ E và A ∪ ∅.","C":"A ∪ E và A ∪ ∅.","D":"A ∪ E và A ∩ ∅."},"explanation":"Giao với E lấy min cùng 1, còn hợp với ∅ lấy max cùng 0. Hai thao tác đều giữ nguyên mức thuộc ban đầu.","source":"5","stimulus":""},{"id":11,"exam":1,"calculation":false,"stem":"Một phần tử có mức thuộc vào A nằm nghiêm ngặt giữa 0 và 1. Với bù chuẩn và giao min, phát biểu nào đúng tại phần tử ấy?","correct":"C","options":{"A":"Mức thuộc vào A ∩ Aᶜ bằng 0.","B":"Mức thuộc vào Aᶜ bắt buộc lớn hơn mức thuộc vào A.","C":"Mức thuộc vào A ∩ Aᶜ dương.","D":"Mức thuộc vào A ∩ Aᶜ bằng 1."},"explanation":"Cả μA và 1 − μA đều dương tại điểm đang xét. Mức nhỏ hơn trong hai mức đó vẫn dương, nên giao của tập và phần bù có thể khác tập rỗng.","source":"6","stimulus":""},{"id":12,"exam":1,"calculation":false,"stem":"Trong trapmf với a &lt; b &lt; c &lt; d, muốn nới rộng vùng có mức thuộc bằng 1 mà vẫn giữ hai chân ngoài, nên thay đổi tham số nào?","correct":"D","options":{"A":"Dịch b sang phải và c sang trái.","B":"Dịch cả b và c sang phải cùng một lượng.","C":"Dịch a sang trái và d sang phải, giữ b và c.","D":"Dịch b sang trái và c sang phải trong khoảng (a,d)."},"explanation":"Vùng đỉnh phẳng là đoạn từ b đến c. Dịch hai mốc này ra xa nhau làm vùng thuộc hoàn toàn rộng hơn, còn a và d vẫn xác định hai chân ngoài.","source":"8","stimulus":""},{"id":13,"exam":1,"calculation":false,"stem":"Chuyên gia vận hành chọn hai chân và đỉnh của tập “áp suất vừa” dựa trên hiểu biết về dây chuyền. Cách xác định này dựa chủ yếu vào đâu?","correct":"C","options":{"A":"Thuật toán học tham số của mạng nơ-ron.","B":"Tần suất quan sát lặp lại tại mỗi áp suất.","C":"Kinh nghiệm chuyên gia.","D":"Phép hợp max giữa hai mức thuộc."},"explanation":"Dấu hiệu nhận biết là chuyên gia trực tiếp chọn hình dạng hoặc tham số từ kiến thức thực tế. Dùng kinh nghiệm không bắt buộc phải có các lần thử lặp để đếm tần suất.","source":"9","stimulus":""},{"id":14,"exam":1,"calculation":false,"stem":"Cho phương trình quan hệ mờ A ∘ R = B. Nếu biết A và R rồi suy ra B, đây là bài toán nào?","correct":"D","options":{"A":"Bài toán xác định phần bù của đầu ra.","B":"Bài toán nghịch tìm quan hệ.","C":"Bài toán nghịch tìm đầu vào.","D":"Bài toán thuận."},"explanation":"Ở bài toán thuận, đầu vào và quan hệ đã biết. Đại lượng cần suy ra là tập mờ đầu ra B.","source":"14","stimulus":""},{"id":15,"exam":1,"calculation":false,"stem":"Hai ma trận quan hệ trên cùng một tập hữu hạn có thể vừa lấy hợp vừa lấy hợp thành. Dấu hiệu nào giúp phân biệt hai thao tác?","correct":"C","options":{"A":"Cả hai đều lấy max ở từng ô, chỉ khác tên gọi của tập đầu ra.","B":"Hợp dùng chỉ số trung gian, còn hợp thành chỉ so hai ô cùng vị trí.","C":"Hợp so các ô tương ứng, còn hợp thành xét các đường qua chỉ số trung gian.","D":"Cả hai đều nhân một hàng với một cột, chỉ khác thứ tự nhân."},"explanation":"Hợp gộp hai đánh giá trực tiếp về cùng một cặp. Hợp thành tạo quan hệ đầu–cuối từ hai quan hệ nối tiếp.","source":"10–11","stimulus":""},{"id":16,"exam":1,"calculation":false,"stem":"Cả hai tiền đề đều có mức thuộc lớn hơn 0 và nhỏ hơn 1. Nếu đổi AND từ min sang PROD, mức kích hoạt sẽ ra sao?","correct":"C","options":{"A":"Luôn bằng 0.","B":"Lớn hơn mức do min cho.","C":"Nhỏ hơn mức do min cho.","D":"Bằng mức do min cho."},"explanation":"Nhân mức nhỏ hơn với một số dương nhỏ hơn 1 làm nó giảm. Cả min và PROD cùng biểu diễn AND nhưng có thể cho độ thỏa khác nhau.","source":"7.1","stimulus":""},{"id":17,"exam":1,"calculation":false,"stem":"Hai nhãn “nóng” và “không nóng” được định nghĩa là hai tập bù chuẩn. Khi mức thuộc vào “nóng” tăng tại một điểm, mức thuộc vào “không nóng” thay đổi thế nào?","correct":"C","options":{"A":"Giảm theo bình phương của lượng tăng.","B":"Giữ nguyên cho đến khi “nóng” đạt 1.","C":"Giảm đúng bằng lượng tăng đó.","D":"Tăng đúng bằng lượng tăng đó."},"explanation":"Phần bù chuẩn có mức thuộc bằng 1 trừ mức thuộc ban đầu. Quan hệ này phụ thuộc vào việc hai nhãn thật sự được định nghĩa là hai tập bù.","source":"4–5","stimulus":""},{"id":18,"exam":1,"calculation":false,"stem":"Nếu luật chỉ định dùng PROD cho hai tiền đề có mức thuộc a và b, biểu thức độ thỏa là gì?","correct":"B","options":{"A":"max(0,a + b − 1).","B":"a·b.","C":"a + b − a·b.","D":"min(a,b)."},"explanation":"PROD là phép giao tích. Min cũng là phép giao nhưng thuộc quy ước Zadeh, nên phải đọc tên toán tử mà đề chỉ định.","source":"7.1","stimulus":""},{"id":19,"exam":1,"calculation":false,"stem":"Cặp nào ghép đúng toán tử giao với toán tử hợp tương ứng khi lấy bù chuẩn theo De Morgan?","correct":"D","options":{"A":"Giao PROD và hợp max.","B":"Giao Łukasiewicz và hợp max.","C":"Giao min và hợp SUM.","D":"Giao PROD và hợp SUM."},"explanation":"Lấy bù của tích hai mức bù cho 1 − (1−a)(1−b), đúng bằng hợp SUM. Cặp Zadeh tương ứng là min và max.","source":"7.1–7.2","stimulus":""},{"id":20,"exam":1,"calculation":false,"stem":"Cần tính hợp Zadeh của hai ma trận quan hệ trên cùng miền, có cùng thứ tự hàng cột. Mỗi ô kết quả được lấy từ đâu?","correct":"C","options":{"A":"Tổng các tích giữa một hàng và một cột.","B":"Giá trị lớn nhất của cả hàng bên trái và cả cột bên phải.","C":"Giá trị lớn hơn trong hai ô cùng vị trí.","D":"Giá trị nhỏ hơn trong hai ô cùng vị trí."},"explanation":"Hai ô cùng vị trí mô tả cùng một cặp phần tử. Khi hợp, ta so hai mức của chính cặp đó, không đi qua một phần tử trung gian.","source":"10","stimulus":""},{"id":21,"exam":1,"calculation":false,"stem":"Cặp nào gồm hai phương pháp suy luận mờ được nêu trong tài liệu?","correct":"A","options":{"A":"Zadeh và Mamdani.","B":"PROD và SUM.","C":"Thống kê mờ và mạng nơ-ron.","D":"Gaussian và sigmoid."},"explanation":"Zadeh và Mamdani là hai phương pháp suy luận được nêu ở mục 13. Các cặp khác lần lượt là toán tử, dạng hàm liên thuộc hoặc cách xác định hàm.","source":"13","stimulus":""},{"id":22,"exam":1,"calculation":false,"stem":"Với hàm liên thuộc tam giác có a &lt; b &lt; c, khoảng giữa b và c nằm ở phần nào của đồ thị?","correct":"A","options":{"A":"Sườn giảm từ đỉnh xuống chân phải.","B":"Đoạn đỉnh phẳng có mức thuộc bằng 1.","C":"Vùng bên phải tam giác có mức thuộc bằng 0.","D":"Sườn tăng từ chân trái lên đỉnh."},"explanation":"Đỉnh nằm tại b, chân phải nằm tại c. Do đó trên khoảng giữa hai điểm ấy, mức thuộc giảm dần dù giá trị đầu vào tăng.","source":"8","stimulus":""},{"id":23,"exam":1,"calculation":false,"stem":"Nếu μA(x) lớn hơn μA(y), kết luận nào chắc chắn đúng?","correct":"D","options":{"A":"x thuộc hoàn toàn vào A.","B":"Giá trị vật lý của x lớn hơn của y.","C":"y nằm ngoài miền xác định của A.","D":"x phù hợp với khái niệm A hơn y."},"explanation":"So sánh hai mức thuộc chỉ cho biết mức độ phù hợp tương đối với cùng một tập. Chẳng hạn trên sườn giảm của hàm tam giác, giá trị vật lý tăng còn mức thuộc giảm.","source":"2.2","stimulus":""},{"id":24,"exam":1,"calculation":false,"stem":"Toán tử cân bằng trong tài liệu phối hợp hai thành phần nào?","correct":"D","options":{"A":"Giao Łukasiewicz và hợp Łukasiewicz.","B":"Giao min và hợp max.","C":"Hợp max và hợp SUM.","D":"Giao PROD và hợp SUM."},"explanation":"Thành phần thứ nhất là a·b, thành phần thứ hai là 1 − (1−a)(1−b). Tham số γ điều chỉnh vai trò tương đối của hai thành phần.","source":"7.3","stimulus":""},{"id":25,"exam":1,"calculation":false,"stem":"Muốn biểu diễn nhãn “tốc độ trung bình” bằng hàm hình chuông tổng quát, với tham số riêng để chỉnh độ dốc hai sườn, nên chọn khai báo nào?","correct":"A","options":{"A":"gbellmf với [a, b, c].","B":"gaussmf với [σ, c].","C":"sigmf với [a, c].","D":"zmf với [a, b]."},"explanation":"Trong hàm chuông tổng quát, a đặc trưng độ rộng, b điều chỉnh độ dốc và c xác định tâm. Gaussian trong tài liệu được cho bằng hai tham số.","source":"8","stimulus":""},{"id":26,"exam":1,"calculation":false,"stem":"Đã biết quan hệ R của một hệ và tập kết quả B. Cần tìm tập đầu vào có thể dẫn đến kết quả đó. Phát biểu nào đúng?","correct":"B","options":{"A":"Đây là bài toán thuận vì R đã biết.","B":"Đây là bài toán nghịch vì A là ẩn trong A ∘ R = B.","C":"Đây là phép lấy bù của B để được đầu vào A.","D":"Đây là bài toán nghịch vì cần tính lại chính R."},"explanation":"Cùng biết R nhưng loại bài toán còn tùy đại lượng cần tìm. Xuất phát từ kết quả B để tìm A là dạng nghịch thứ hai trong tài liệu.","source":"14","stimulus":""},{"id":27,"exam":1,"calculation":false,"stem":"Một kỹ sư chọn riêng giá trị lớn nhất trên hàng của R và trên cột của S rồi lấy min của hai giá trị ấy. Vì sao việc đó có thể cho sai kết quả hợp thành MAX–MIN?","correct":"A","options":{"A":"Hai mức lớn nhất có thể thuộc hai phần tử trung gian khác nhau.","B":"Mỗi đường qua một phần tử trung gian phải dùng phép cộng trước.","C":"Hai ma trận phải có toàn bộ phần tử bằng 0 hoặc 1.","D":"Phải xét cùng chỉ số hàng và cột ở cả hai ma trận."},"explanation":"Cần ghép R(u,v) với S(v,w) tại cùng v thì mới có đường u → v → w. Chọn độc lập hai mức lớn nhất có thể ghép nhầm hai nửa đường.","source":"11","stimulus":""},{"id":28,"exam":1,"calculation":false,"stem":"Dấu hiệu nào giúp nhận ra công thức giao Łukasiewicz?","correct":"B","options":{"A":"Lấy tích của hai mức thuộc rồi chặn trên tại 1.","B":"Lấy tổng hai mức thuộc trừ 1 rồi chặn dưới tại 0.","C":"Lấy 1 trừ tích hai mức thuộc.","D":"Lấy tổng hai mức thuộc rồi chặn trên tại 1."},"explanation":"Công thức là max(0, a + b − 1). Phép chặn dưới bảo đảm kết quả là mức thuộc không âm.","source":"7.1","stimulus":""},{"id":29,"exam":1,"calculation":false,"stem":"Với phép hợp max và giao min, vì sao A ∪ (A ∩ B) = A?","correct":"B","options":{"A":"Vì mức thuộc của A ∩ B luôn bằng mức thuộc của B.","B":"Vì mức thuộc của A ∩ B luôn không vượt mức thuộc của A.","C":"Vì A ∩ B luôn là tập rỗng.","D":"Vì A và B bắt buộc là hai tập bù nhau."},"explanation":"Đây là tính hấp thụ. Khi lấy max giữa mức của A và một mức nhỏ hơn hoặc bằng nó, mức của A được giữ lại.","source":"5","stimulus":""},{"id":30,"exam":1,"calculation":false,"stem":"Cần biểu diễn yêu cầu “áp suất cao HOẶC nhiệt độ cao” theo phép hợp Zadeh. Hai mức thuộc của các điều kiện sẽ được kết hợp bằng cách nào?","correct":"A","options":{"A":"Lấy mức lớn hơn.","B":"Lấy mức nhỏ hơn.","C":"Nhân hai mức với nhau.","D":"Lấy trung bình cộng hai mức."},"explanation":"Phép hợp Zadeh dùng max. Một điều kiện có mức thuộc cao đã đủ để kết quả OR đạt ít nhất mức đó.","source":"4","stimulus":""},{"id":31,"exam":1,"calculation":false,"stem":"Hai mức thuộc đều nằm nghiêm ngặt giữa 0 và 1. Khi tăng γ dần từ 0 đến 1 trong toán tử cân bằng, kết quả thay đổi theo hướng nào?","correct":"B","options":{"A":"Giữ nguyên vì hai biến đầu vào không đổi.","B":"Từ mức giao PROD tiến về mức hợp SUM cao hơn.","C":"Nhảy ngay lên mức 1 khi γ khác 0.","D":"Từ mức hợp SUM giảm về mức giao PROD."},"explanation":"Hợp SUM lớn hơn giao PROD trong miền đang xét. Tăng γ làm thành phần hợp chiếm tỉ trọng lớn hơn trong phép phối hợp theo lũy thừa.","source":"7.3","stimulus":""},{"id":32,"exam":1,"calculation":false,"stem":"Trong cách viết “IF A THEN B ELSE C”, vai trò của C khác với C trong “IF A AND B THEN C” ở đâu?","correct":"A","options":{"A":"Ở dạng thứ nhất C là nhánh thay thế, ở dạng thứ hai C là kết luận của tiền đề ghép.","B":"Ở cả hai dạng C đều là điều kiện thứ hai của tiền đề.","C":"Ở dạng thứ nhất C là điều kiện đầu vào, ở dạng thứ hai C là toán tử AND.","D":"Ở cả hai dạng C đều thay cho phép lấy bù của B."},"explanation":"Vị trí sau ELSE cho thấy C là phương án thay thế của luật. Vị trí sau THEN cho thấy C là kết luận được gắn với tiền đề phía trước.","source":"12.2","stimulus":""},{"id":33,"exam":1,"calculation":false,"stem":"Trên cùng miền E, dấu hiệu nào phân biệt tập rỗng và tập đầy đủ?","correct":"C","options":{"A":"Tập rỗng có ít nhất một điểm mức 0, tập đầy đủ có ít nhất một điểm mức 1.","B":"Tập rỗng đạt cực đại 1, tập đầy đủ đạt cực tiểu 0.","C":"Tập rỗng có mức thuộc 0 ở mọi phần tử, tập đầy đủ có mức thuộc 1 ở mọi phần tử.","D":"Cả hai có mức thuộc cố định 0,5 nhưng xét trên hai miền khác nhau."},"explanation":"Điều kiện phải đúng tại tất cả các phần tử của miền. Một đỉnh bằng 1 chỉ cho biết có ít nhất một phần tử thuộc hoàn toàn.","source":"4","stimulus":""},{"id":34,"exam":1,"calculation":false,"stem":"Hai hàm liên thuộc cùng có hai tham số. Theo bảng trong tài liệu, cặp lệnh nào lần lượt mô tả đường sigmoid và đường chữ Z?","correct":"B","options":{"A":"gaussmf và gbellmf.","B":"sigmf và zmf.","C":"zmf và sigmf.","D":"trimf và trapmf."},"explanation":"Tên lệnh và hình dạng giúp phân biệt những hàm có cùng số tham số. Sigmoid có thể dùng làm đường chữ S tăng khi chọn hệ số dốc dương, còn zmf mô tả quá trình chuyển giảm dạng Z.","source":"8","stimulus":""},{"id":35,"exam":1,"calculation":false,"stem":"Trong biểu diễn tập mờ rời rạc, hai cách viết nào mô tả cùng một phần tử x có mức thuộc α theo quy ước của tài liệu?","correct":"A","options":{"A":"α/x và cặp (x, α).","B":"α/x và cặp (α, x).","C":"x/α và cặp (x, α).","D":"x/α và cặp (α, x)."},"explanation":"Ở ký hiệu α/x, mức thuộc đứng trước dấu gạch, phần tử đứng sau. Trong cặp có thứ tự của tài liệu, phần tử đứng trước rồi mới đến mức thuộc.","source":"3.1","stimulus":""},{"id":36,"exam":1,"calculation":false,"stem":"R mô tả liên hệ từ U đến V, còn S mô tả liên hệ từ V đến W. Trong quan hệ hợp thành R ∘ S theo ký hiệu tài liệu, một cặp đầu–cuối nằm trên miền nào?","correct":"D","options":{"A":"V × W.","B":"V × V.","C":"U × V.","D":"U × W."},"explanation":"V là miền trung gian nối hai quan hệ. Sau khi xét các đường qua V, kết quả gắn mỗi phần tử đầu ở U với một phần tử cuối ở W.","source":"10–11","stimulus":""},{"id":37,"exam":1,"calculation":false,"stem":"Bảng cho quan hệ mờ giữa chế độ tải và hiện tượng của máy. Cách diễn giải nào đúng cho ô mang giá trị 0,8?","correct":"C","options":{"A":"Xác suất máy rung khi chạy tải cao nhất thiết bằng 80%.","B":"Khi máy rung, công suất đo được luôn bằng 80% mức định danh.","C":"Tải cao có mức liên hệ 0,8 với hiện tượng rung.","D":"Tải thấp có mức liên hệ 0,8 với hiện tượng rung."},"explanation":"Ô 0,8 nằm ở hàng “Tải cao” và cột “Rung”. Đây là mức liên hệ mờ mà bảng gán cho cặp ấy. Muốn diễn giải thành xác suất cần một mô hình xác suất riêng.","source":"10","stimulus":"\u003cdiv class=\"table-scroll\">\u003ctable class=\"cue-table quiz-table\">\u003ccaption>Quan hệ R giữa chế độ tải và hiện tượng\u003c/caption>\u003cthead>\u003ctr>\u003cth scope=\"col\">Chế độ tải\u003c/th>\u003cth scope=\"col\">Rung\u003c/th>\u003cth scope=\"col\">Nóng\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003cth scope=\"row\">Tải thấp\u003c/th>\u003ctd>0,2\u003c/td>\u003ctd>0,4\u003c/td>\u003c/tr>\u003ctr>\u003cth scope=\"row\">Tải cao\u003c/th>\u003ctd>0,8\u003c/td>\u003ctd>0,6\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>"},{"id":38,"exam":1,"calculation":false,"stem":"Kỹ sư viết lại (A ∪ B) ∪ C thành A ∪ (B ∪ C) với phép hợp max. Tính chất nào cho phép chỉ đổi vị trí dấu ngoặc?","correct":"A","options":{"A":"Kết hợp.","B":"Giao hoán.","C":"Phủ định kép.","D":"Hấp thụ."},"explanation":"Thứ tự A, B, C được giữ nguyên, chỉ thay đổi cặp tập được hợp trước. Cả hai cách đều chọn mức lớn nhất của ba mức.","source":"5","stimulus":""},{"id":39,"exam":2,"calculation":false,"stem":"Cảm biến đo chính xác 28 °C. Kỹ sư ghi μẤm(28 °C) = 0,7. Con số 0,7 diễn tả điều gì?","correct":"A","options":{"A":"Mức độ mà 28 °C phù hợp với khái niệm “ấm”.","B":"Xác suất cảm biến đã đo đúng nhiệt độ phòng.","C":"Tỉ lệ thời gian nhiệt độ phòng bằng 28 °C.","D":"Giá trị nhiệt độ sau khi đổi từ độ C sang thang chuẩn."},"explanation":"Nhiệt độ đo là một giá trị đã biết. Mức thuộc đánh giá giá trị ấy theo ý nghĩa của nhãn “ấm”, có thể thay đổi nếu người thiết kế định nghĩa lại nhãn.","source":"2.2","stimulus":""},{"id":40,"exam":2,"calculation":false,"stem":"Trong các câu sau, câu nào có cấu trúc của một suy luận mờ?","correct":"D","options":{"A":"Độ mở van hiện tại ở mức trung bình.","B":"Áp suất tại đầu ống đang khá cao.","C":"Nước trong bể hôm nay hơi nóng.","D":"Nếu áp suất cao thì giảm độ mở van."},"explanation":"Dấu hiệu của suy luận là có điều kiện và kết luận nối bằng NẾU… THÌ… Những câu còn lại mô tả trạng thái hoặc thuộc tính.","source":"12.1","stimulus":""},{"id":41,"exam":2,"calculation":false,"stem":"Cần mô tả khái niệm “nhiệt độ thấp”: mức thuộc cao ở đầu lạnh và giảm dần khi nhiệt độ tăng. Dạng hàm nào phù hợp nhất trong các lựa chọn sau?","correct":"B","options":{"A":"Hàm chuông với tâm ở giữa miền.","B":"Hàm chữ Z.","C":"Hàm sigmoid có hệ số dốc dương.","D":"Hàm tam giác với đỉnh ở giữa miền."},"explanation":"Nhãn này cần đáp ứng giảm theo một hướng. Hàm Z có vùng mức cao ở phía trái rồi chuyển dần xuống mức thấp ở phía phải.","source":"8","stimulus":""},{"id":42,"exam":2,"calculation":false,"stem":"Một đường nối u tới w có chặng đầu với mức liên hệ 0 và chặng sau rất mạnh. Trong hợp thành MAX–MIN, riêng đường này đóng góp thế nào?","correct":"C","options":{"A":"Đóng góp bằng trung bình của hai chặng.","B":"Buộc mức liên hệ chung từ u đến w bằng 0.","C":"Đóng góp 0 vì chặng yếu nhất có mức 0.","D":"Đóng góp bằng chặng sau vì chặng sau mạnh nhất."},"explanation":"Giá trị của đường là min của hai chặng, nên bằng 0. Những đường qua trung gian khác vẫn có thể tạo ra kết quả chung dương khi lấy max.","source":"11","stimulus":""},{"id":43,"exam":2,"calculation":false,"stem":"Ai đề xuất khái niệm tập mờ và vào năm nào?","correct":"C","options":{"A":"E. H. Mamdani, năm 1974.","B":"L. A. Zadeh, năm 1974.","C":"L. A. Zadeh, năm 1965.","D":"E. H. Mamdani, năm 1965."},"explanation":"Khái niệm tập mờ do Zadeh đề xuất năm 1965. Tên Mamdani trong chương gắn với phương pháp suy luận mờ dùng trong điều khiển.","source":"2","stimulus":""},{"id":44,"exam":2,"calculation":false,"stem":"Ban đầu chuyên gia chọn các hàm tam giác. Sau đó, một mạng học từ dữ liệu để tự dịch chuyển các đỉnh. Riêng bước dịch chuyển thuộc phương pháp nào?","correct":"D","options":{"A":"Giải phương trình quan hệ để tìm tập đầu vào.","B":"Giữ cố định hàm liên thuộc theo kinh nghiệm ban đầu.","C":"Thống kê mờ bằng cách đếm số lần thuộc tại từng điểm.","D":"Xác định hoặc điều chỉnh bằng mạng nơ-ron."},"explanation":"Hãy xét ai thực hiện việc cập nhật. Việc khởi tạo dựa trên chuyên gia, còn việc tự điều chỉnh tham số từ dữ liệu ở bước sau do cơ chế học của mạng đảm nhiệm.","source":"9","stimulus":""},{"id":45,"exam":2,"calculation":false,"stem":"Phép hợp Łukasiewicz đạt mức 1 trong trường hợp nào?","correct":"C","options":{"A":"Chỉ khi cả hai mức thuộc đều bằng 1.","B":"Khi hai mức thuộc bằng nhau, bất kể giá trị.","C":"Khi tổng hai mức thuộc đạt hoặc vượt 1.","D":"Chỉ khi tích hai mức thuộc bằng 0."},"explanation":"Hợp Łukasiewicz được viết min(1, a + b). Khi tổng đã tới ngưỡng, tăng thêm một mức thuộc cũng không làm kết quả vượt 1.","source":"7.2","stimulus":""},{"id":46,"exam":2,"calculation":false,"stem":"Một bộ luật cần diễn đạt “không (A HOẶC B)”. Theo De Morgan với bù chuẩn và phép max–min, biểu thức nào tương đương?","correct":"D","options":{"A":"Không A HOẶC không B.","B":"A VÀ không B.","C":"Không A VÀ B.","D":"Không A VÀ không B."},"explanation":"Phủ định đi vào từng vế và đổi phép hợp thành phép giao. Ở từng điểm, 1 − max(a,b) bằng min(1−a,1−b).","source":"5","stimulus":""},{"id":47,"exam":2,"calculation":false,"stem":"Một cảnh báo dùng điều kiện “nhiệt độ cao VÀ áp suất cao” theo phép giao Zadeh. Nếu điều kiện nhiệt độ đã thỏa hoàn toàn, độ thỏa chung bằng gì?","correct":"D","options":{"A":"Giá trị trung bình của hai mức thuộc.","B":"Mức thuộc của điều kiện nhiệt độ.","C":"Phần bù của mức thuộc áp suất.","D":"Mức thuộc của điều kiện áp suất."},"explanation":"Giao Zadeh lấy min. Khi một điều kiện có mức 1, điều kiện còn lại quyết định độ thỏa của cả hai.","source":"4","stimulus":""},{"id":48,"exam":2,"calculation":false,"stem":"Trong MATLAB, khai báo nào khớp với một hàm liên thuộc tam giác theo quy ước tham số của tài liệu?","correct":"C","options":{"A":"gbellmf với bộ tham số [a, b, c, d].","B":"trapmf với bộ tham số [a, b, c].","C":"trimf với bộ tham số [a, b, c].","D":"gaussmf với bộ tham số [a, b]."},"explanation":"trimf biểu diễn một tam giác. Với a &lt; b &lt; c, a và c là hai chân, còn b là hoành độ đỉnh.","source":"8","stimulus":""},{"id":49,"exam":2,"calculation":false,"stem":"Một xưởng có số đo đầu vào và chuyên gia vận hành nhiều kinh nghiệm, nhưng chưa có mô hình toán chính xác của đối tượng. Nhận định nào phù hợp với điều khiển mờ?","correct":"B","options":{"A":"Chỉ có thể xây dựng luật nếu đầu vào vốn có dạng bật hoặc tắt.","B":"Có thể thiết kế bộ luật từ kinh nghiệm và các biến đo phù hợp.","C":"Phải biết chính xác mọi tham số vật lý mới xây dựng được tiền đề.","D":"Phải đổi mọi số đo thành xác suất trước khi dùng kinh nghiệm."},"explanation":"Điều khiển mờ có thể mô tả quan hệ điều khiển bằng luật ngôn ngữ. Người thiết kế vẫn cần hiểu đối tượng để chọn biến và diễn đạt tác động thích hợp.","source":"1","stimulus":""},{"id":50,"exam":2,"calculation":false,"stem":"Hai tập mờ A và B trên cùng miền có cùng giá trị cực đại. Cần biết thêm điều gì để kết luận A = B?","correct":"A","options":{"A":"Các mức thuộc bằng nhau tại từng phần tử của miền.","B":"Hai tập dùng cùng số nhãn ngôn ngữ.","C":"Hai mức cực đại đạt ở cùng một phần tử.","D":"Hai hàm có cùng số đỉnh."},"explanation":"Đẳng thức của hai tập được kiểm tra theo từng điểm. Ngay cả khi cùng một vị trí đạt cực đại, hai hàm vẫn có thể khác nhau ở các điểm khác.","source":"4","stimulus":""},{"id":51,"exam":2,"calculation":false,"stem":"Hai đối tượng có thể được ghi là “có liên hệ” trong quan hệ thông thường nhưng có các mức liên hệ khác nhau trong quan hệ mờ. Sự khác biệt nằm ở đâu?","correct":"A","options":{"A":"Quan hệ mờ cho phép gán mức liên hệ trung gian cho từng cặp.","B":"Quan hệ thông thường cho phép nhiều mức hơn quan hệ mờ.","C":"Quan hệ mờ bắt buộc mọi cặp đều có liên hệ dương.","D":"Quan hệ mờ chỉ xét từng đối tượng riêng, không xét cặp."},"explanation":"Quan hệ thông thường đánh dấu có hoặc không. Quan hệ mờ có thể biểu diễn cùng một loại liên hệ với cường độ khác nhau, kể cả hai mức biên 0 và 1.","source":"10","stimulus":""},{"id":52,"exam":2,"calculation":false,"stem":"Với một cặp đầu–cuối (u,w), cách thực hiện MAX–MIN qua các v trung gian nào đúng?","correct":"C","options":{"A":"Nhân mức thuộc theo từng chặng rồi cộng qua tất cả v.","B":"Lấy max của hai chặng qua từng v, sau đó lấy min giữa các kết quả.","C":"Lấy min của hai chặng qua từng v, sau đó lấy max giữa các kết quả.","D":"Lấy min trong cả hàng R và cả cột S rồi cộng hai kết quả."},"explanation":"Hai chặng của một đường cùng phải có liên hệ nên xét chặng yếu hơn. Sau đó chọn mức mạnh nhất trong các đường hoàn chỉnh.","source":"11","stimulus":""},{"id":53,"exam":2,"calculation":false,"stem":"Trong suy luận Mamdani, sau khi đã xây dựng quan hệ luật R, dữ kiện nào giúp suy ra tập kết luận cho tình huống mới?","correct":"A","options":{"A":"Các tập mờ biểu diễn quan sát đầu vào hiện tại.","B":"Riêng tên ngôn ngữ của biến đầu ra.","C":"Tập kết luận của lần chạy trước, dù đầu vào đã thay đổi.","D":"Chỉ số thứ tự của luật đặt cuối danh sách."},"explanation":"Suy luận tổng hợp ghép thông tin đầu vào của tình huống đang xét với quan hệ đã xây dựng từ luật để thu được tập mờ kết luận.","source":"13","stimulus":""},{"id":54,"exam":2,"calculation":false,"stem":"Xếp bảy nhãn của sai số từ âm lớn đến dương lớn được dãy “âm lớn, âm trung bình, âm nhỏ, không, …, dương trung bình, dương lớn”. Nhãn nào điền đúng chỗ trống?","correct":"C","options":{"A":"Dương trung bình.","B":"Dương lớn.","C":"Dương nhỏ.","D":"Âm nhỏ."},"explanation":"Đi từ 0 sang phía dương, thứ tự là dương nhỏ, dương trung bình rồi dương lớn. Tên nhãn xác định ý nghĩa, còn mức thuộc cụ thể vẫn do hàm liên thuộc quyết định.","source":"9","stimulus":""},{"id":55,"exam":2,"calculation":false,"stem":"Trong cặp tham số [σ, c] của gaussmf, cách ghép vai trò nào đúng?","correct":"B","options":{"A":"σ quy định độ cao đỉnh, c quy định độ dốc sườn.","B":"σ quy định độ phân tán, c xác định tâm.","C":"σ xác định tâm, c quy định độ phân tán.","D":"σ xác định chân trái, c xác định chân phải."},"explanation":"Hàm Gaussian tập trung quanh c. Với σ dương lớn hơn, hàm trải rộng hơn quanh cùng tâm đó.","source":"8","stimulus":""},{"id":56,"exam":2,"calculation":false,"stem":"Với hợp max và bù chuẩn, điều kiện nào để A ∪ Aᶜ là tập đầy đủ trên toàn miền?","correct":"A","options":{"A":"Mọi mức thuộc của A đều là 0 hoặc 1.","B":"A đạt mức thuộc 1 tại ít nhất một điểm.","C":"Hàm liên thuộc của A đối xứng qua tâm.","D":"Mọi điểm đều có mức thuộc vào A lớn hơn 0."},"explanation":"Muốn max(μ,1−μ) bằng 1, μ phải bằng 0 hoặc 1. Điều kiện này phải đúng tại từng điểm thì phép hợp mới phủ đầy toàn miền với mức 1.","source":"6","stimulus":""},{"id":57,"exam":2,"calculation":false,"stem":"Hai tiền đề A, B được nối bằng phép min. Đổi “A VÀ B” thành “B VÀ A” mà độ thỏa không đổi là biểu hiện của tính chất nào?","correct":"D","options":{"A":"Bất biến.","B":"Kết hợp.","C":"Hấp thụ.","D":"Giao hoán."},"explanation":"Giao hoán cho phép đổi thứ tự các toán hạng. Kết hợp lại nói về cách đặt ngoặc khi có từ ba toán hạng.","source":"5","stimulus":""},{"id":58,"exam":2,"calculation":false,"stem":"Một hệ nhân hai lần cùng mức thuộc a với 0 &lt; a &lt; 1 để thực hiện AND. Vì sao không thể bỏ một thừa số bằng tính bất biến của phép min?","correct":"C","options":{"A":"Tính bất biến chỉ áp dụng khi hai tiền đề khác nhau.","B":"Min chỉ áp dụng cho hai tập rõ.","C":"PROD cho a², khác a khi a nằm giữa 0 và 1.","D":"PROD cho 2a nên phải chặn trên tại 1."},"explanation":"Tính bất biến của giao min xuất phát từ min(a,a) = a. Đổi toán tử sang tích thì tính chất này không còn đúng với các mức trung gian.","source":"5, 7.1","stimulus":""},{"id":59,"exam":2,"calculation":false,"stem":"Cảm biến có một khoảng nhiệt độ chấp nhận được hoàn toàn. Ra khỏi khoảng này về hai phía, mức chấp nhận giảm tuyến tính về 0. Hàm nào mô tả trực tiếp yêu cầu đó?","correct":"D","options":{"A":"Gaussian có một tâm.","B":"Chữ Z giảm theo một hướng.","C":"Tam giác có một đỉnh.","D":"Hình thang có đỉnh phẳng."},"explanation":"Đoạn đỉnh phẳng của hình thang cho phép cả một khoảng đầu vào cùng có mức thuộc 1. Hai cạnh bên mô tả mức chấp nhận giảm dần.","source":"8","stimulus":""},{"id":60,"exam":2,"calculation":false,"stem":"Hai ma trận quan hệ R và S có cùng tập hàng và tập cột, sắp theo cùng thứ tự. Khi nào có thể kết luận R ⊆ S?","correct":"B","options":{"A":"Mỗi hàng của hai ma trận có cùng một phần tử lớn nhất.","B":"Mỗi phần tử của R không lớn hơn phần tử tương ứng của S.","C":"Tổng tất cả phần tử của R không lớn hơn tổng của S.","D":"Giá trị lớn nhất trong R không lớn hơn giá trị lớn nhất trong S."},"explanation":"Quan hệ chứa nhau là điều kiện theo từng cặp có thứ tự. Một ô của R vượt ô tương ứng của S là đủ để bác bỏ R ⊆ S, dù các tổng vẫn thỏa.","source":"10","stimulus":""},{"id":61,"exam":2,"calculation":false,"stem":"Trong luật “IF A AND B THEN C”, thành phần nào là kết luận?","correct":"D","options":{"A":"B.","B":"A AND B.","C":"A.","D":"C."},"explanation":"A và B tạo tiền đề ghép bằng AND. C mô tả điều được suy ra khi đánh giá tiền đề theo các điều kiện của luật.","source":"12.2","stimulus":""},{"id":62,"exam":2,"calculation":false,"stem":"Trong toán tử cân bằng, hai trường hợp biên γ = 0 và γ = 1 lần lượt tương ứng với phép nào?","correct":"B","options":{"A":"Giao min rồi hợp max.","B":"Giao PROD rồi hợp SUM.","C":"Hợp max rồi giao min.","D":"Hợp SUM rồi giao PROD."},"explanation":"Theo định nghĩa hai trường hợp biên, γ = 0 giữ thành phần giao tích, còn γ = 1 giữ thành phần hợp SUM.","source":"7.3","stimulus":""},{"id":63,"exam":2,"calculation":false,"stem":"Dấu “+” trong biểu diễn A = μ₁/x₁ + μ₂/x₂ + … có chức năng gì?","correct":"B","options":{"A":"Cộng các giá trị x để xác định tâm của A.","B":"Liệt kê các phần tử cùng mức thuộc tương ứng trong A.","C":"Chuẩn hóa các mức thuộc để tổng của chúng bằng 1.","D":"Cộng các mức thuộc để cho ra một giá trị duy nhất."},"explanation":"Biểu thức mô tả toàn bộ tập mờ rời rạc. Hai mục ở hai phần tử khác nhau vẫn được giữ riêng, nên dấu “+” ở đây không thực hiện phép cộng số học.","source":"3.1–3.2","stimulus":""},{"id":64,"exam":2,"calculation":false,"stem":"Nếu chỉ một phần tử rᵢⱼ của ma trận quan hệ R tăng, các phần tử khác giữ nguyên, ma trận phần bù chuẩn của R thay đổi thế nào?","correct":"D","options":{"A":"Mọi ô trên hàng i giảm cùng lượng.","B":"Mọi ô của ma trận phần bù đều tăng cùng lượng.","C":"Chỉ ô đối xứng qua đường chéo giảm cùng lượng.","D":"Chỉ ô cùng vị trí giảm một lượng bằng mức tăng."},"explanation":"Phép bù tính độc lập tại từng cặp bằng 1 − rᵢⱼ. Nó không đổi vị trí hàng cột và không tác động tới các ô khác.","source":"10","stimulus":""},{"id":65,"exam":2,"calculation":false,"stem":"Dùng phần bù chuẩn hai lần liên tiếp cho một tập mờ A sẽ cho kết quả nào?","correct":"A","options":{"A":"Tập A ban đầu.","B":"Tập đầy đủ E.","C":"Tập rỗng ∅.","D":"Tập các điểm có mức thuộc lớn hơn 0,5."},"explanation":"Tại mỗi u, phép bù cho 1 − μA(u). Lấy bù lần nữa trả về μA(u), kể cả khi phần tử chỉ thuộc một phần.","source":"5","stimulus":""},{"id":66,"exam":2,"calculation":false,"stem":"Hai điều kiện đều thỏa một phần với mức dương, nhưng tổng hai mức không vượt 1. Toán tử giao nào dưới đây cho kết quả bằng 0 trong tình huống đó?","correct":"B","options":{"A":"Giao PROD.","B":"Giao Łukasiewicz.","C":"Giao Zadeh.","D":"Cả ba toán tử giao."},"explanation":"Với Łukasiewicz, a + b − 1 không dương nên bị chặn về 0. Min và tích của hai số dương trong tình huống này đều dương.","source":"7.1","stimulus":""},{"id":67,"exam":2,"calculation":false,"stem":"Muốn ước lượng μA(u₀) bằng thống kê mờ, mẫu số trong tỉ số phải là đại lượng nào?","correct":"D","options":{"A":"Số nhãn ngôn ngữ đã đặt cho biến u.","B":"Số phần tử khác nhau có trong A.","C":"Số lần riêng u₀ được kết luận thuộc A.","D":"Tổng số lần thực hiện phép đánh giá tại u₀."},"explanation":"Tử số đếm lần đánh giá thuận cho nhãn A. Mẫu số phải bao gồm cả lần thuận lẫn lần không thuận của cùng phép thử để phản ánh tần suất.","source":"9","stimulus":""},{"id":68,"exam":2,"calculation":false,"stem":"Một nhóm biết các trạng thái đầu vào A và đầu ra mong muốn B. Họ cần xác định quan hệ luật phù hợp trong A ∘ R = B. Đại lượng chưa biết và loại bài toán là gì?","correct":"A","options":{"A":"R, bài toán nghịch.","B":"A, bài toán nghịch.","C":"R, bài toán thuận.","D":"B, bài toán thuận."},"explanation":"Dù người thiết kế làm việc từ các mẫu đã có, quan hệ R vẫn là ẩn cần tìm. Trong phân loại của chương, tìm quan hệ từ đầu vào và đầu ra là bài toán nghịch.","source":"14","stimulus":""},{"id":69,"exam":2,"calculation":false,"stem":"Một kỹ sư giữ nguyên độ rộng và hình dạng của một hàm Gaussian, chỉ muốn nhiệt độ được coi là “vừa nhất” chuyển sang mức cao hơn. Nên làm gì?","correct":"A","options":{"A":"Tăng c, giữ σ.","B":"Tăng đồng thời c và σ.","C":"Tăng σ, giữ c.","D":"Giảm σ, giữ c."},"explanation":"Mức “vừa nhất” ứng với đỉnh ở c. Thay đổi c dịch chuyển vị trí đỉnh, còn giữ σ giúp bảo toàn độ rộng.","source":"8","stimulus":""},{"id":70,"exam":2,"calculation":false,"stem":"Nhận định nào đúng về việc đổi thứ tự hai quan hệ trong phép hợp thành?","correct":"A","options":{"A":"Ngay cả khi cả hai thứ tự đều xác định, kết quả vẫn có thể khác nhau.","B":"Nếu hai ma trận vuông cùng cỡ thì hai kết quả luôn bằng nhau.","C":"Do min và max giao hoán nên phép hợp thành cũng luôn giao hoán.","D":"Đổi thứ tự chỉ làm thay đổi tên quan hệ, không đổi các cặp được nối."},"explanation":"Thứ tự quy định chặng nào đi trước và tập nào đóng vai trò trung gian. Tính giao hoán của từng phép min, max không làm toàn bộ phép hợp thành giao hoán.","source":"11","stimulus":""},{"id":71,"exam":2,"calculation":false,"stem":"Trong mô tả “tốc độ là thấp, vừa hoặc cao”, đâu là biến ngôn ngữ?","correct":"B","options":{"A":"Vừa.","B":"Tốc độ.","C":"Thấp.","D":"Cao."},"explanation":"Tốc độ là đại lượng được mô tả. “Thấp”, “vừa”, “cao” là các giá trị ngôn ngữ, mỗi giá trị có thể được biểu diễn bằng một tập mờ trên miền tốc độ.","source":"1, 2.2","stimulus":""},{"id":72,"exam":2,"calculation":false,"stem":"Trong các biểu thức sau, biểu thức nào là phép hợp SUM của hai mức thuộc a và b?","correct":"D","options":{"A":"min(1,a + b).","B":"max(a,b).","C":"a + b.","D":"a + b − a·b."},"explanation":"SUM là tổng đại số có trừ phần tích. Biểu thức có thể viết thành 1 − (1−a)(1−b) và luôn nằm trong [0,1] khi a, b là các mức thuộc.","source":"7.2","stimulus":""},{"id":73,"exam":2,"calculation":false,"stem":"Bộ điều khiển dùng luật “Nếu sai số nhỏ và sai số đang tăng nhanh thì tác động ở mức vừa”. Cách ghép nào đúng theo cấu trúc hai đầu vào của tài liệu?","correct":"C","options":{"A":"Đầu vào là sai số và tác động, đầu ra là tốc độ thay đổi sai số.","B":"Đầu vào là mức tác động, đầu ra là hai nhãn của sai số.","C":"Đầu vào là sai số và tốc độ thay đổi sai số, đầu ra là mức tác động.","D":"Đầu vào là tốc độ thay đổi sai số và mức đặt, đầu ra là sai số."},"explanation":"Hai thông tin trước từ “thì” mô tả tình trạng điều khiển. Nhãn sau từ “thì” thuộc biến đầu ra và biểu diễn tác động mà luật đề nghị.","source":"12.2","stimulus":""},{"id":74,"exam":2,"calculation":false,"stem":"Đã biết B ⊆ A. Với phép hợp Zadeh, tập A ∪ B bằng tập nào?","correct":"B","options":{"A":"B.","B":"A.","C":"Phần bù của B.","D":"Phần bù của A."},"explanation":"Tại mỗi u, mức thuộc của A đã lớn hơn hoặc bằng mức thuộc của B. Lấy max của cặp đó trả lại mức thuộc của A.","source":"4–5","stimulus":""},{"id":75,"exam":2,"calculation":false,"stem":"Việc thay A ∩ A bằng A theo phép giao min dùng tính chất nào của tập mờ?","correct":"C","options":{"A":"Hấp thụ.","B":"Kết hợp.","C":"Bất biến (lũy đẳng).","D":"Giao hoán."},"explanation":"Lấy min của một mức thuộc với chính nó trả lại mức ban đầu. Tính chất này cũng đúng cho phép hợp max khi lặp cùng một tập.","source":"5","stimulus":""}],"contexts":{}};
+const LETTERS = ["A", "B", "C", "D"];
+const examSets = [1, 2].map(number => DATA.questions.filter(q => q.exam === number));
+const PAGE_SIZE = 10;
+const STORAGE_KEY = "on-tap-dieu-khien-mo-chuong-3:ly-thuyet-75-v1";
+const byId = id => document.getElementById(id);
+const tabs = byId("exam-tabs");
+const stage = byId("stage");
+const palette = byId("question-palette");
+const dialog = byId("confirmation");
+let storageAvailable = true;
+let pendingAction = null;
+
+function newAttempt() {
+  return { index: 0, answers: {}, checked: {}, submitted: false, showScore: false };
+}
+
+function getQuestions(exam) {
+  return examSets[exam];
+}
+
+function loadProgress() {
+  const fresh = { exam: 0, attempts: Array.from({ length: examSets.length }, newAttempt) };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || !Array.isArray(saved.attempts)) return fresh;
+    if (Number.isInteger(saved.exam) && saved.exam >= 0 && saved.exam < fresh.attempts.length) fresh.exam = saved.exam;
+    fresh.attempts.forEach((attempt, exam) => {
+      const previous = saved.attempts[exam];
+      if (!previous) return;
+      if (Number.isInteger(previous.index) && previous.index >= 0 && previous.index < getQuestions(exam).length) {
+        attempt.index = previous.index;
+      }
+      attempt.submitted = previous.submitted === true;
+      attempt.showScore = attempt.submitted && previous.showScore === true;
+      for (const question of getQuestions(exam)) {
+        const answer = previous.answers?.[question.id];
+        if (LETTERS.includes(answer)) {
+          attempt.answers[question.id] = answer;
+          if (previous.checked?.[question.id] === true) attempt.checked[question.id] = true;
+        }
+      }
+    });
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) storageAvailable = false;
+  }
+  return fresh;
+}
+
+const state = loadProgress();
+const active = () => state.attempts[state.exam];
+const questions = () => getQuestions(state.exam);
+const current = () => questions()[active().index];
+const shortNumber = n => String(n).padStart(2, "0");
+
+function saveProgress() {
+  if (storageAvailable) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      storageAvailable = false;
+    }
+  }
+  byId("storage-status").textContent = storageAvailable
+    ? "Tiến độ lưu trên thiết bị này"
+    : "Tiến độ chỉ lưu trong phiên này";
+}
+
+function outcome(question, attempt) {
+  const selected = attempt.answers[question.id];
+  if (!selected) return "blank";
+  if (!attempt.submitted && !attempt.checked[question.id]) return "selected";
+  return selected === question.correct ? "correct" : "wrong";
+}
+
+function totals(attempt, exam) {
+  const counts = { blank: 0, selected: 0, correct: 0, wrong: 0 };
+  for (const question of getQuestions(exam)) counts[outcome(question, attempt)]++;
+  return counts;
+}
+
+function renderTabs() {
+  tabs.innerHTML = state.attempts.map((attempt, exam) => {
+    const count = totals(attempt, exam);
+    const size = getQuestions(exam).length;
+    const status = attempt.submitted ? count.correct + "/" + size + " đúng" : (size - count.blank) + "/" + size + " đã chọn";
+    return `<button type="button" class="exam-tab" data-exam="${exam}" aria-pressed="${exam === state.exam}">
+      <span><strong>Đề ${exam + 1}</strong><small>${size} câu lý thuyết</small></span>
+      <span class="tab-count">${status}</span>
+    </button>`;
+  }).join("");
+}
+
+const statusText = { blank: "chưa chọn", selected: "đã chọn", correct: "đúng", wrong: "sai" };
+
+function questionButton(question, attempt, activeId) {
+  const result = outcome(question, attempt);
+  return `<button type="button" class="cell ${result}" data-question="${question.id}"${question.id === activeId ? ' aria-current="true"' : ''}
+    aria-label="Câu ${shortNumber(question.id)}, ${statusText[result]}">${shortNumber(question.id)}</button>`;
+}
+
+function renderPalette() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const amount = attempt.submitted ? count.correct : questions().length - count.blank;
+  const label = attempt.submitted ? "Trả lời đúng" : "Đã chọn đáp án";
+  const legend = attempt.submitted
+    ? [["correct", "Đúng"], ["wrong", "Sai"], ["blank", "Bỏ trống"]]
+    : [["blank", "Chưa chọn"], ["selected", "Đã chọn"], ["correct", "Đúng"], ["wrong", "Sai"]];
+  palette.innerHTML = `<h2>Câu hỏi · Đề ${state.exam + 1}</h2>
+    <div class="progress-caption"><span>${label}</span><strong>${amount} / ${questions().length}</strong></div>
+    <progress value="${amount}" max="${questions().length}" aria-label="${label}"></progress>
+    <nav class="grid" aria-label="Chuyển đến câu hỏi">${questions().map(q => questionButton(q, attempt, attempt.showScore ? null : current().id)).join("")}</nav>
+    <div class="legend">${legend.map(([kind, label]) => `<span><i class="swatch ${kind}" aria-hidden="true"></i>${label}</span>`).join("")}</div>
+    <div class="side-actions">
+      <button type="button" class="action primary" data-action="${attempt.submitted ? "score" : "submit"}"${attempt.showScore ? " disabled" : ""}>
+        ${attempt.submitted ? "Xem kết quả" : "Nộp bài"}
+      </button>
+      <button type="button" class="text-action" data-action="reset"${!attempt.submitted && !Object.keys(attempt.answers).length ? " disabled" : ""}>Làm lại đề</button>
+    </div>`;
+}
+
+function contextBlock(question) {
+  const cue = DATA.contexts[question.context];
+  if (!cue) return "";
+  const rows = cue.table;
+  const table = rows ? `<div class="table-scroll"><table class="cue-table" aria-label="Bảng dữ kiện chung">
+    <thead><tr>${rows[0].map(cell => `<th scope="col">${cell}</th>`).join("")}</tr></thead>
+    <tbody>${rows.slice(1).map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>` : "";
+  return `<section class="context"><h3>${cue.title}</h3><p>${cue.description}</p>${table}</section>`;
+}
+
+function answerOption(question, letter, selected, locked) {
+  const right = locked && letter === question.correct;
+  const wrong = locked && letter !== question.correct && letter === selected;
+  const css = right ? "is-correct" : wrong ? "is-wrong" : letter === selected ? "is-selected" : "";
+  const label = right ? "Đáp án đúng" : wrong ? "Bạn chọn" : "";
+  return `<label class="choice ${css}${locked ? " is-disabled" : ""}">
+    <input type="radio" name="answer-${question.id}" value="${letter}"${letter === selected ? " checked" : ""}${locked ? " disabled" : ""}>
+    <span class="letter">${letter}</span>
+    <span>${question.options[letter]}</span>
+    ${label ? `<span class="choice-tag">${label}</span>` : ""}
+  </label>`;
+}
+
+function questionMarkup(q) {
+  const attempt = active();
+  const selected = attempt.answers[q.id];
+  const locked = attempt.submitted || attempt.checked[q.id] === true;
+  const result = outcome(q, attempt);
+  const index = q.id - questions()[0].id;
+  const cue = DATA.contexts[q.context];
+  const showContext = cue && (index % PAGE_SIZE === 0 || q.id === cue.start);
+  const feedbackHeading = result === "correct" ? `Đúng · Đáp án ${q.correct}`
+    : result === "wrong" ? `Bạn chọn ${selected} · Đáp án ${q.correct}`
+      : `Câu bỏ trống · Đáp án ${q.correct}`;
+  return `<article class="question-block" id="question-${q.id}" data-question-id="${q.id}">
+    <div class="question-top">
+      <div class="question-meta"><span class="question-index">Câu ${shortNumber(q.id)} · ${index + 1}/${questions().length}</span>
+        <span class="type-label">Lý thuyết</span></div>
+      <a href="#question-palette" class="jump-link">Danh sách câu ↓</a>
+    </div>
+    ${showContext ? contextBlock(q) : ""}
+    <h2 class="stem" id="question-stem-${q.id}" tabindex="-1">${q.stem}</h2>
+    ${q.stimulus}
+    <div class="options" role="radiogroup" aria-labelledby="question-stem-${q.id}">
+      ${LETTERS.map(letter => answerOption(q, letter, selected, locked)).join("")}
+    </div>
+    ${locked ? `<section class="feedback ${result}" id="answer-feedback-${q.id}" tabindex="-1">
+      <p class="feedback-title">${feedbackHeading}</p><div class="solution">${q.explanation}<small class="question-ref">Đối chiếu bản tóm tắt · mục ${q.source}</small></div></section>`
+      : `<div class="question-check">
+        <button type="button" class="action primary" data-action="check"${selected ? "" : " disabled"}>Kiểm tra đáp án</button>
+      </div>`}
+  </article>`;
+}
+
+function renderQuestion() {
+  const attempt = active();
+  const start = Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, questions().length);
+  const lastPage = end === questions().length;
+  const nextAction = lastPage ? (attempt.submitted ? "score" : "submit") : "next";
+  const nextLabel = lastPage ? (attempt.submitted ? "Xem kết quả" : "Nộp bài") : "Câu tiếp theo →";
+  stage.innerHTML = questions().slice(start, end).map(questionMarkup).join("") + `
+    <div class="actions group-navigation">
+      <button type="button" class="action" data-action="prev"${start === 0 ? " disabled" : ""}>← Câu trước</button>
+      <div class="actions-right">
+        <button type="button" class="action primary" data-action="${nextAction}">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+function renderScore() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const reviewSets = [["wrong", "Xem câu sai"], ["blank", "Xem câu bỏ trống"]];
+  stage.innerHTML = `<p class="question-index">Đề ${state.exam + 1} · Đã nộp bài</p>
+    <h2 class="score-title" id="score-title" tabindex="-1">Kết quả ôn tập</h2>
+    <div class="score-cards">
+      <div class="score-card correct"><strong>${count.correct} / ${questions().length}</strong>Câu đúng</div>
+      <div class="score-card wrong"><strong>${count.wrong}</strong>Câu sai</div>
+      <div class="score-card"><strong>${count.blank}</strong>Bỏ trống</div>
+    </div>
+    <button type="button" class="action primary" data-question="${questions()[0].id}">Xem lại từ câu đầu</button>
+    ${reviewSets.filter(([kind]) => count[kind]).map(([kind, title]) => `<section class="score-review">
+      <h3>${title}</h3><div class="score-nav">${questions().filter(q => outcome(q, attempt) === kind)
+        .map(q => questionButton(q, attempt, null)).join("")}</div>
+    </section>`).join("")}`;
+}
+
+function repaint(moveFocus = false) {
+  saveProgress();
+  renderTabs();
+  renderPalette();
+  if (active().showScore) renderScore();
+  else renderQuestion();
+  if (moveFocus) {
+    const target = active().showScore ? stage : byId("question-" + current().id);
+    byId(active().showScore ? "score-title" : "question-stem-" + current().id).focus({ preventScroll: true });
+    window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 14);
+  }
+}
+
+function goTo(index) {
+  const attempt = active();
+  attempt.index = Math.min(questions().length - 1, Math.max(0, index));
+  attempt.showScore = false;
+  repaint(true);
+}
+
+function ask(title, description, button, action) {
+  pendingAction = action;
+  byId("confirmation-title").textContent = title;
+  byId("confirmation-text").textContent = description;
+  byId("confirm-action").textContent = button;
+  dialog.returnValue = "cancel";
+  dialog.showModal();
+}
+
+function handleAction(action, questionId) {
+  const attempt = active();
+  switch (action) {
+    case "prev": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE - PAGE_SIZE); break;
+    case "next": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE + PAGE_SIZE); break;
+    case "check": {
+      const q = questions().find(question => question.id === questionId);
+      if (!q || attempt.submitted || attempt.checked[q.id] || !attempt.answers[q.id]) break;
+      attempt.index = q.id - questions()[0].id;
+      attempt.checked[q.id] = true;
+      byId("question-" + q.id).outerHTML = questionMarkup(q);
+      saveProgress();
+      renderTabs();
+      renderPalette();
+      byId("answer-feedback-" + q.id).focus({ preventScroll: true });
+      break;
+    }
+    case "score":
+      attempt.showScore = true;
+      repaint(true);
+      break;
+    case "submit": {
+      const missing = totals(attempt, state.exam).blank;
+      const submit = () => {
+        attempt.submitted = true;
+        attempt.showScore = true;
+        repaint(true);
+      };
+      if (missing) ask("Nộp bài có câu bỏ trống?", `Bạn còn ${missing} câu chưa chọn đáp án. Nộp bài để xem điểm và lời giải.`, "Nộp bài", submit);
+      else submit();
+      break;
+    }
+    case "reset":
+      ask("Làm lại đề " + (state.exam + 1) + "?", "Các đáp án và kết quả của đề này sẽ được xóa.", "Làm lại", () => {
+        state.attempts[state.exam] = newAttempt();
+        repaint(true);
+      });
+      break;
+  }
+}
+
+dialog.addEventListener("close", () => {
+  const action = pendingAction;
+  pendingAction = null;
+  if (dialog.returnValue === "confirm" && action) action();
+});
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.dataset.exam !== undefined) {
+    const exam = Number(button.dataset.exam);
+    if (exam !== state.exam) {
+      state.exam = exam;
+      repaint(true);
+    }
+  } else if (button.dataset.question !== undefined) {
+    goTo(Number(button.dataset.question) - questions()[0].id);
+  } else if (button.dataset.action) {
+    handleAction(button.dataset.action, Number(button.closest(".question-block")?.dataset.questionId));
+  }
+});
+
+stage.addEventListener("change", event => {
+  if (!event.target.matches('input[type="radio"]')) return;
+  const block = event.target.closest(".question-block");
+  if (!block) return;
+  const attempt = active();
+  const q = questions().find(question => question.id === Number(block.dataset.questionId));
+  if (!q || attempt.submitted || attempt.checked[q.id]) return;
+  attempt.index = q.id - questions()[0].id;
+  attempt.answers[q.id] = event.target.value;
+  for (const option of block.querySelectorAll(".choice")) {
+    option.classList.toggle("is-selected", option.contains(event.target));
+  }
+  block.querySelector('[data-action="check"]').disabled = false;
+  saveProgress();
+  renderTabs();
+  renderPalette();
+});
+
+let scrollPending = false;
+window.addEventListener("scroll", () => {
+  if (scrollPending || active().showScore) return;
+  scrollPending = true;
+  requestAnimationFrame(() => {
+    scrollPending = false;
+    const blocks = Array.from(stage.querySelectorAll(".question-block"));
+    if (!blocks.length) return;
+    let visible = blocks[0];
+    for (const block of blocks) {
+      if (block.getBoundingClientRect().top > Math.min(180, window.innerHeight / 4)) break;
+      visible = block;
+    }
+    const index = Number(visible.dataset.questionId) - questions()[0].id;
+    if (index !== active().index) {
+      active().index = index;
+      saveProgress();
+      renderPalette();
+    }
+  });
+}, { passive: true });
+
+repaint();
+</script>
+</body>
+</html>

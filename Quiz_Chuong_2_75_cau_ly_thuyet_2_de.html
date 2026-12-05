@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Quiz lý thuyết Chương 2 · Hệ chuyên gia · 2 đề</title>
+<style>
+:root {
+  --paper: #f5f3eb;
+  --card: #fffcf6;
+  --white: #fffefa;
+  --dark: #122c24;
+  --pine: #17513f;
+  --muted: #4e6258;
+  --line: #d9dfd5;
+  --pale: #e4f2ea;
+  --right: #15533b;
+  --wrong: #862e27;
+  --wrong-bg: #f9e9e5;
+  --marked: #f8edcb;
+  --marked-text: #60491c;
+  --focus: #1765a0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--dark); background: var(--paper); line-height: 1.55; }
+button, input { font: inherit; }
+button { color: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .55; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+.header { background: var(--dark); color: #fcf9eb; }
+.header-top { display: flex; align-items: center; justify-content: space-between; padding: 17px 0; gap: 12px; border-bottom: 1px solid #40594d; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 650; font-size: .89rem; }
+.brand-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; color: var(--dark); background: #d8e8bc; font-weight: 850; }
+.save-status { font-size: .8rem; color: #d4e2d5; display: flex; align-items: center; gap: 8px; text-align: right; }
+.save-status::before { content: ""; flex: 0 0 6px; height: 6px; border-radius: 100%; background: #b9d49d; }
+.hero { padding: 30px 0 28px; }
+.chapter { margin: 0 0 4px; color: #d8e8bc; font-weight: 700; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; }
+h1, .score-title { font-family: "Georgia", "DejaVu Serif", serif; font-weight: 600; }
+h1 { color: #fffdf4; margin: 0; font-size: clamp(2rem, 4.1vw, 3.28rem); letter-spacing: -.035em; line-height: 1.15; }
+.exams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 580px; gap: 9px; padding: 0 0 22px; }
+.exam-tab { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border-radius: 11px; border: 1px solid #63786a; background: transparent; color: #f1f5e8; padding: 10px 13px; }
+.exam-tab:hover { background: #254437; }
+.exam-tab[aria-pressed="true"] { background: #e3edcd; color: var(--dark); border-color: #e3edcd; }
+.exam-tab:focus-visible { outline-color: #d8e8bc; }
+.exam-tab strong { display: block; font-size: .96rem; }
+.exam-tab small { display: block; font-size: .75rem; }
+.tab-count { white-space: nowrap; font-size: .74rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 314px; align-items: start; gap: 20px; margin-block: 24px; }
+.panel { border: 1px solid var(--line); border-radius: 17px; background: var(--card); }
+.main-panel { min-width: 0; padding: 26px; }
+.sidebar { min-width: 0; padding: 19px; position: sticky; top: 15px; }
+.question-top { display: flex; justify-content: space-between; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 15px; }
+.question-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.question-index { font-size: .84rem; font-weight: 780; color: var(--pine); }
+.type-label { border-radius: 20px; background: #e9efe6; color: var(--pine); padding: 3px 9px; font-size: .74rem; font-weight: 725; }
+.type-label.calc { color: var(--marked-text); background: var(--marked); }
+.stem { font-size: clamp(1.13rem, 2vw, 1.42rem); line-height: 1.44; margin: 0 0 17px; font-weight: 720; letter-spacing: -.018em; scroll-margin-top: 15px; overflow-wrap: anywhere; }
+.stem:focus, .score-title:focus, .feedback:focus { outline: none; }
+.context { background: #f0f3eb; border: 1px solid #d6ded2; border-left: 4px solid #608568; border-radius: 10px; padding: 12px 14px; margin-bottom: 17px; color: #263c30; font-size: .92rem; }
+.context h3 { font-size: .85rem; font-weight: 800; color: var(--pine); margin: 0 0 4px; }
+.context p { margin: 0; }
+.table-scroll { overflow-x: auto; }
+.cue-table { min-width: min(100%, 345px); margin: 10px 0 1px; border-collapse: collapse; font-size: .86rem; }
+.cue-table th, .cue-table td { padding: 4px 9px; border: 1px solid #c7d6cc; text-align: center; }
+.cue-table th { background: #e1eade; }
+.cue-table td { background: var(--white); }
+.options { display: grid; gap: 8px; }
+.choice { position: relative; display: flex; align-items: baseline; gap: 11px; border-radius: 10px; border: 1px solid #d3ddd2; background: var(--white); padding: 9px 12px; min-height: 47px; overflow-wrap: anywhere; cursor: pointer; }
+.choice:hover { border-color: #688673; }
+.choice:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.letter { flex: 0 0 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 7px; color: var(--pine); background: #e9efe7; font-weight: 800; font-size: .83rem; }
+.choice.is-selected { border-color: #377658; box-shadow: inset 0 0 0 1px #377658; background: #f2f8ef; }
+.choice.is-selected .letter, .choice.is-correct .letter { background: var(--pine); color: #fff; }
+.choice.is-correct { border-color: #719f80; background: var(--pale); }
+.choice.is-wrong { border-color: #b7766b; background: var(--wrong-bg); }
+.choice.is-wrong .letter { background: var(--wrong); color: #fff; }
+.choice.is-disabled { cursor: default; }
+.choice.is-disabled:not(.is-selected, .is-correct, .is-wrong):hover { border-color: #d3ddd2; }
+.choice.is-disabled input { pointer-events: none; }
+.choice-tag { font-size: .73rem; font-weight: 750; flex-shrink: 0; margin-left: auto; align-self: center; color: var(--right); }
+.is-wrong .choice-tag { color: var(--wrong); }
+.feedback { margin-top: 16px; padding: 12px 15px; border-radius: 10px; background: var(--pale); color: #1d4835; }
+.feedback.wrong { background: var(--wrong-bg); color: var(--wrong); }
+.feedback.blank { background: #f0f0e9; color: var(--dark); }
+.feedback .feedback-title { font-weight: 800; margin: 0 0 4px; }
+.feedback p { margin: 0; }
+.solution-steps { margin: .45rem 0 0; padding-left: 1.55rem; }
+.solution-steps li + li { margin-top: .4rem; }
+.solution-steps li::marker { font-weight: 700; }
+.question-block + .question-block { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 26px; }
+.question-check { display: flex; justify-content: flex-end; margin-top: 16px; }
+.group-navigation { border-top: 1px solid var(--line); padding-top: 20px; }
+.actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.actions-right { display: flex; flex-wrap: wrap; margin-left: auto; gap: 8px; }
+.action { border: 1px solid #bacabd; border-radius: 9px; min-height: 43px; padding: 8px 13px; font-size: .86rem; font-weight: 740; background: transparent; color: var(--pine); }
+.action:not(:disabled):hover { background: #e8f0e8; }
+.action.primary { background: var(--pine); border-color: var(--pine); color: #fffefa; }
+.action.primary:not(:disabled):hover { background: #0d3c2b; }
+.action.small { padding: 5px 10px; min-height: 34px; }
+.jump-link { display: none; font-size: .82rem; color: var(--pine); font-weight: 720; }
+.sidebar h2 { font-size: 1.02rem; margin: 0 0 8px; }
+.progress-caption { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: var(--muted); font-size: .82rem; }
+.progress-caption strong { color: var(--pine); font-size: .88rem; font-variant-numeric: tabular-nums; }
+progress { width: 100%; height: 7px; display: block; margin-block: 5px 15px; border: 0; border-radius: 9px; background: #e4e9df; color: var(--pine); overflow: hidden; }
+progress::-webkit-progress-bar { background: #e4e9df; border-radius: 9px; }
+progress::-webkit-progress-value { background: var(--pine); border-radius: 9px; }
+progress::-moz-progress-bar { background: var(--pine); border-radius: 9px; }
+.grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.cell { display: grid; place-content: center; min-height: 30px; padding: 0; border-radius: 6px; background: var(--white); border: 1px solid #d0d9cf; color: #344e40; font-size: .73rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.cell:hover { border-color: var(--pine); }
+.cell[aria-current="true"] { outline: 2px solid var(--pine); outline-offset: 1px; }
+.cell[aria-current="true"]:focus-visible { outline: 3px solid var(--focus); }
+.cell.selected, .swatch.selected { color: var(--marked-text); background: var(--marked); border-color: #d7bb7a; }
+.cell.correct, .swatch.correct { color: var(--right); background: var(--pale); border-color: #93b7a0; }
+.cell.wrong, .swatch.wrong { color: var(--wrong); background: var(--wrong-bg); border-color: #d7a59c; }
+.legend { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 4px; margin: 13px 0 15px; font-size: .74rem; color: var(--muted); }
+.legend span { display: flex; gap: 4px; align-items: center; }
+.swatch { width: 10px; height: 10px; background: var(--white); border: 1px solid #d0d9cf; border-radius: 3px; }
+.side-actions { display: grid; gap: 7px; }
+.side-actions .action { padding-inline: 5px; width: 100%; }
+.text-action { background: none; border: none; color: var(--muted); padding: 6px 5px; font-size: .81rem; min-height: 35px; }
+.text-action:hover { color: var(--dark); text-decoration: underline; }
+.score-title { font-size: 2rem; line-height: 1.2; margin: 4px 0 15px; }
+.score-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.score-card { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; color: var(--muted); font-size: .83rem; }
+.score-card strong { display: block; font-size: clamp(1.35rem, 3vw, 1.8rem); font-variant-numeric: tabular-nums; color: var(--pine); }
+.score-card.correct { background: var(--pale); }
+.score-card.wrong { background: var(--wrong-bg); }
+.score-card.wrong strong { color: var(--wrong); }
+.score-review { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+.score-review h3 { font-size: .91rem; margin: 0 0 7px; }
+.score-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.score-nav .cell { width: 33px; min-height: 33px; }
+.foot { color: var(--muted); font-size: .79rem; border-top: 1px solid #d6dfd5; padding: 12px 0 24px; }
+dialog { border: 1px solid var(--line); border-radius: 15px; padding: 21px; max-width: min(410px, calc(100% - 32px)); background: var(--card); color: var(--dark); box-shadow: 0 18px 72px #182a2660; }
+dialog::backdrop { background: #10261f9e; }
+dialog h2 { margin: 0 0 8px; font-size: 1.22rem; }
+dialog p { margin: 0 0 15px; }
+dialog form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+sub, sup { line-height: 0; }
+@media (max-width: 860px) {
+  .wrap { width: calc(100% - 32px); }
+  .layout { grid-template-columns: minmax(0, 1fr) 265px; gap: 13px; }
+  .sidebar { padding: 14px; }
+  .main-panel { padding: 20px; }
+  .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+}
+@media (max-width: 660px) {
+  .wrap { width: calc(100% - 24px); }
+  .layout { grid-template-columns: 1fr; margin-block: 12px 18px; }
+  .sidebar { position: static; }
+  .main-panel { padding: 15px; }
+  .hero { padding: 24px 0 20px; }
+  .header-top { padding-block: 11px; }
+  .exams { padding-bottom: 14px; }
+  .exam-tab { padding: 8px; flex-wrap: wrap; column-gap: 5px; row-gap: 2px; }
+  .tab-count { font-size: .69rem; }
+  .exam-tab { align-content: start; }
+  .jump-link { display: inline; }
+  .choice-tag { display: none; }
+  .cell { min-height: 33px; }
+}
+@media (max-width: 410px) {
+  .exams { gap: 5px; }
+  .exam-tab { padding: 7px 6px; }
+  .grid .cell { font-size: .69rem; }
+  .actions .action { padding: 7px 8px; font-size: .8rem; }
+  .actions-right { gap: 5px; }
+}
+.question-ref{display:block;margin-top:8px;font-size:.78rem;color:#456351}.quiz-table{margin:0 0 14px}.quiz-table caption{text-align:left;padding:4px 0 7px;font-weight:600}</style>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <div class="header-top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> Ôn tập trắc nghiệm</div>
+      <span class="save-status" id="storage-status">Tiến độ lưu trên thiết bị này</span>
+    </div>
+    <div class="hero">
+      <p class="chapter">Chương 2 · Ôn lý thuyết</p>
+      <h1>Hệ chuyên gia</h1>
+    </div>
+    <nav class="exams" id="exam-tabs" aria-label="Chọn đề"></nav>
+  </div>
+</header>
+<main class="wrap layout" id="workspace">
+  <section class="panel main-panel" id="stage" aria-label="Khu vực làm bài"></section>
+  <aside class="panel sidebar" id="question-palette" aria-label="Điều hướng câu hỏi"></aside>
+</main>
+<footer class="wrap foot">Nguồn ôn tập · Bản tóm tắt Chương 2 – Hệ chuyên gia.</footer>
+<noscript><p class="wrap">Bạn cần bật JavaScript trong trình duyệt để làm quiz.</p></noscript>
+<dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-text">
+  <h2 id="confirmation-title"></h2>
+  <p id="confirmation-text"></p>
+  <form method="dialog">
+    <button type="submit" class="action" value="cancel" autofocus>Quay lại</button>
+    <button type="submit" class="action primary" id="confirm-action" value="confirm"></button>
+  </form>
+</dialog>
+<script>
+"use strict";
+
+const DATA = {"questions":[{"id":1,"exam":1,"calculation":false,"stem":"Một chương trình hỗ trợ chẩn đoán hỏng máy được xem là hệ chuyên gia chủ yếu nhờ khả năng nào?","correct":"A","options":{"A":"Vận dụng tri thức và kinh nghiệm chuyên ngành để suy ra kết luận.","B":"Tính giá trị trung bình của từng kênh cảm biến.","C":"Hiển thị đồng thời nhiều đường đặc tính của máy.","D":"Lưu trữ một lượng lớn số đo theo thứ tự thời gian."},"explanation":"Dấu hiệu nhận diện là cách chương trình dùng tri thức chuyên môn để giải quyết một vấn đề. Lưu dữ liệu hay vẽ đồ thị chỉ cung cấp thông tin ban đầu.","source":"2.1.1","stimulus":""},{"id":2,"exam":1,"calculation":false,"stem":"Cặp nào lần lượt là dữ liệu tĩnh và dữ liệu động của một trạm bơm?","correct":"A","options":{"A":"Ngưỡng báo động đã cài và áp suất vừa đo.","B":"Hai số đo áp suất ở hai thời điểm liên tiếp.","C":"Cấu hình đường ống và giới hạn áp suất đã cài.","D":"Áp suất vừa đo và ngưỡng báo động đã cài."},"explanation":"Ngưỡng đã cấu hình là thông tin tham chiếu tương đối cố định. Áp suất đo tại thời điểm vận hành thay đổi theo trạng thái thực của trạm.","source":"2.2.2.D","stimulus":""},{"id":3,"exam":1,"calculation":false,"stem":"Chỉ có hai luật “nếu P thì Q”, “nếu Q thì R” và dữ kiện P. Với suy luận thuận, chuỗi nào phù hợp?","correct":"A","options":{"A":"Dùng P suy ra Q, rồi dùng Q suy ra R.","B":"Dùng P phủ định Q rồi kiểm tra lại R.","C":"Đặt R làm mục tiêu, rồi lần ngược qua Q đến P.","D":"Dùng P suy ra R trước, rồi dùng R xác nhận Q."},"explanation":"P thỏa tiền đề của luật thứ nhất nên Q trở thành dữ kiện cho luật thứ hai. Suy luận thuận có thể nối nhiều luật như vậy.","source":"2.1.3.B–C","stimulus":""},{"id":4,"exam":1,"calculation":false,"stem":"Tài liệu mô tả tác động trong tình huống sai số rất lớn là “tương đương điều khiển vòng hở”. Nên hiểu cụm này thế nào?","correct":"C","options":{"A":"Từ đó hệ bỏ cảm biến và chạy vòng hở với mọi mức sai số.","B":"Bộ PID xóa giá trị đặt cho đến khi đối tượng dừng.","C":"Trong vùng ấy, hệ dùng mức lệnh mạnh đã chọn, thay cho việc tinh chỉnh theo từng biến thiên nhỏ của sai số.","D":"Hệ không cần đo sai số để quyết định khi nào rời vùng này."},"explanation":"Nhận xét áp dụng cho cách phát lệnh trong TH1. Sai số vẫn được xét để nhận biết vùng và trở lại luật khác khi điều kiện thay đổi.","source":"2.3.1 · TH1","stimulus":""},{"id":5,"exam":1,"calculation":false,"stem":"Trong biểu thức PID gia tăng của chương, nhóm k_d[e(k) − 2e(k−1) + e(k−2)] dùng thông tin nào?","correct":"D","options":{"A":"Trung bình của hai lệnh điều khiển gần nhất.","B":"Tổng tích lũy của mọi sai số từ đầu thí nghiệm.","C":"Chỉ sai số ở mẫu hiện tại.","D":"Sự thay đổi giữa hai sai phân liên tiếp của sai số."},"explanation":"Biểu thức trong ngoặc có thể viết thành Δe(k) − Δe(k−1). Vì vậy cần cả mẫu k−2 để nhận diện phần gia tăng do khâu D.","source":"2.3.1","stimulus":""},{"id":6,"exam":1,"calculation":false,"stem":"Trong một thử nghiệm, hệ tiếp tục hoạt động đáng tin cậy khi đối tượng phi tuyến và sai số ban đầu lớn. Đặc điểm nào được minh họa trực tiếp?","correct":"D","options":{"A":"Khả năng tổ chức bộ điều khiển.","B":"Khả năng học thêm luật.","C":"Khả năng giải thích quyết định.","D":"Tính bền vững."},"explanation":"Câu hỏi mô tả chất lượng hoạt động khi điều kiện trở nên khó khăn. Chưa có dữ kiện cho thấy hệ học luật mới hoặc thay đổi cấu trúc.","source":"2.2.3","stimulus":""},{"id":7,"exam":1,"calculation":false,"stem":"Mỗi vòng điều khiển trong dây chuyền hoạt động tốt khi chạy riêng, nhưng chúng ảnh hưởng lẫn nhau khi chạy chung. Một bộ cấp trên điều hòa tác động giữa các vòng để ổn định toàn dây chuyền. Đây là loại nào?","correct":"C","options":{"A":"Thích nghi.","B":"Trực tiếp.","C":"Phối hợp.","D":"Tổ chức."},"explanation":"Phối hợp tập trung vào tương tác giữa các bộ điều khiển con để đạt hiệu quả chung. Các vòng thành phần vẫn tạo lệnh của riêng mình.","source":"2.2.2.E","stimulus":""},{"id":8,"exam":1,"calculation":false,"stem":"Một câu hỏi nêu hệ chuyên gia dùng trong chẩn đoán bệnh nhiễm trùng máu. Tên nào khớp với mô tả?","correct":"C","options":{"A":"DENDRAL.","B":"MACSYMA.","C":"MYCIN.","D":"HEARSAY."},"explanation":"MYCIN là ví dụ ứng dụng tri thức chuyên ngành vào chẩn đoán y khoa. HEARSAY cũng thuộc nhóm ví dụ giai đoạn 1972–1977 nhưng làm nhiệm vụ nhận dạng giọng nói.","source":"2.1.1","stimulus":""},{"id":9,"exam":1,"calculation":false,"stem":"Con số “ba nhóm nội dung của cơ sở tri thức” trong tài liệu ứng với cách liệt kê nào?","correct":"D","options":{"A":"Tri thức tĩnh, giao diện người dùng, cơ cấu chấp hành.","B":"Cơ sở dữ liệu, bộ thông dịch, bộ lập kế hoạch.","C":"Suy luận thuận, suy luận ngược, suy luận hai chiều.","D":"Quy tắc phán đoán kinh nghiệm, quy tắc giải quyết vấn đề, dữ liệu tình trạng hiện tại."},"explanation":"Nhóm thứ nhất ghi nhận phán đoán chuyên môn, nhóm thứ hai hướng dẫn cách suy luận và nhóm thứ ba cung cấp sự kiện về bài toán. Cần đọc đúng cụm “nhóm nội dung” để tránh nhầm với hai thành phần chính của toàn hệ.","source":"2.1.3.A","stimulus":""},{"id":10,"exam":1,"calculation":false,"stem":"Khi chưa biết chính xác mô hình toán của đối tượng, cơ sở nào vẫn cho phép thiết kế PID chuyên gia theo tài liệu?","correct":"C","options":{"A":"Chỉ chu kỳ lấy mẫu, không cần biết đáp ứng của đối tượng.","B":"Chỉ ngôn ngữ lập trình dùng để cài đặt bộ PID.","C":"Tri thức về đối tượng, luật điều khiển và kinh nghiệm chọn tác động PID.","D":"Chỉ thứ tự ba chữ P, I và D trong tên bộ điều khiển."},"explanation":"Các quy tắc kinh nghiệm liên hệ tình trạng sai số với cách tác động. Thiết kế vẫn dựa trên hiểu biết về quá trình và phản ứng mong muốn.","source":"2.3.1","stimulus":""},{"id":11,"exam":1,"calculation":false,"stem":"Phương pháp biểu diễn tri thức nào được nêu là phổ biến nhất trong hệ chuyên gia?","correct":"D","options":{"A":"Mạng ngữ nghĩa (semantic networks).","B":"Khung (frames).","C":"Ontology.","D":"Luật thực thi (production rules)."},"explanation":"Cả bốn đều là cách biểu diễn tri thức. Luật thực thi thuận tiện để ghi kinh nghiệm dưới dạng điều kiện và kết luận mà bộ suy luận có thể áp dụng.","source":"2.1.3.C","stimulus":""},{"id":12,"exam":1,"calculation":false,"stem":"Trong sơ đồ hệ chuyên gia, bộ thông dịch và bộ lập kế hoạch có thể là hai bộ phận của khối nào?","correct":"B","options":{"A":"Khối thu thập tri thức.","B":"Động cơ suy luận.","C":"Cơ sở dữ liệu.","D":"Cơ sở quy tắc."},"explanation":"Hai bộ phận này phục vụ việc tổ chức và thực hiện lập luận. Việc lưu nội dung các quy tắc thuộc cơ sở tri thức.","source":"2.1.2","stimulus":""},{"id":13,"exam":1,"calculation":false,"stem":"Theo bản tóm tắt, vai trò của K. J. Åström vào năm 1983 là gì?","correct":"B","options":{"A":"Đề xuất DENDRAL để điều khiển một quy trình hóa học.","B":"Đưa ý tưởng hệ chuyên gia của AI vào lĩnh vực điều khiển thông minh.","C":"Xây dựng HEARSAY cho điều khiển bằng giọng nói.","D":"Phát triển hệ toán học MACSYMA tại MIT."},"explanation":"Mốc 1983 gắn với việc đưa hệ chuyên gia vào lĩnh vực điều khiển. Tài liệu nêu riêng mốc 1986 cho khái niệm “điều khiển chuyên gia”.","source":"2.2.1","stimulus":""},{"id":14,"exam":1,"calculation":false,"stem":"Một bộ điều khiển có sẵn nhiều luật và chọn luật phù hợp với tình trạng sai số tại mỗi lần lấy mẫu. Đặc điểm nào thể hiện rõ nhất?","correct":"B","options":{"A":"Khả năng giải thích.","B":"Tính linh hoạt.","C":"Khả năng thích nghi tham số.","D":"Tính bền vững."},"explanation":"Linh hoạt thể hiện ở việc chọn cách tác động phù hợp với tình huống. Riêng việc chuyển giữa các luật có sẵn chưa cho thấy hệ tự điều chỉnh tham số theo đặc tính mới của đối tượng.","source":"2.2.3","stimulus":""},{"id":15,"exam":1,"calculation":false,"stem":"Khi đã xác định hệ đang ở vùng sai số rất nhỏ ∣e(k)∣ ≤ ε của TH5, cấu trúc nào được chọn và vì sao?","correct":"D","options":{"A":"PD để tích lũy sai số kéo dài.","B":"P đơn thuần để xóa toàn bộ lịch sử sai số.","C":"Lệnh tối đa để tăng tốc thoát vùng gần điểm đặt.","D":"PI để giảm sai số tĩnh."},"explanation":"TH5 ưu tiên xử lý độ lệch nhỏ còn lại. Thành phần tích phân của PI tích lũy sai số để giảm độ lệch kéo dài.","source":"2.3.1 · TH5","stimulus":""},{"id":16,"exam":1,"calculation":false,"stem":"Hệ đã vào TH2, ngoài vùng ε, với M₂ ≤ ∣e(k)∣ ≤ M₁. Luật chọn cách cập nhật nào?","correct":"B","options":{"A":"Dùng phần gia tăng PID bình thường.","B":"Tăng cường phần gia tăng PID bằng k₁.","C":"Giảm phần gia tăng PID bằng k₂.","D":"Giữ nguyên tín hiệu của chu kỳ trước."},"explanation":"Trong TH2, ngưỡng M₂ tách nhánh tăng cường khỏi nhánh PID bình thường. Dấu bằng ở M₂ nằm về phía dùng k₁.","source":"2.3.1 · TH2","stimulus":""},{"id":17,"exam":1,"calculation":false,"stem":"Một công cụ phát triển đã cung cấp sẵn cơ chế biểu diễn tri thức và bộ suy luận. Để dùng nó cho một loại máy mới, phần nào cần bổ sung trước hết?","correct":"D","options":{"A":"Toàn bộ động cơ suy luận từ đầu.","B":"Một ngôn ngữ lập trình hoàn toàn mới.","C":"Một bản sao mọi kết luận của lĩnh vực cũ.","D":"Tri thức chuyên ngành về loại máy đó."},"explanation":"Công cụ cung cấp cơ chế chung. Quy tắc, sự kiện và kinh nghiệm riêng của lĩnh vực mới quyết định nó giải được bài toán nào.","source":"2.1.3.D","stimulus":""},{"id":18,"exam":1,"calculation":false,"stem":"Hệ xét nhiều bộ tham số hợp lệ, so sánh chúng theo tiêu chí hiệu suất rồi chọn bộ có giá trị tốt nhất. Chức năng gián tiếp nào nổi bật?","correct":"C","options":{"A":"Phối hợp.","B":"Tổ chức.","C":"Tối ưu.","D":"Thích nghi."},"explanation":"Dấu hiệu của tối ưu là tiêu chí dùng để so sánh và chọn phương án tốt nhất. Chỉ thấy “điều chỉnh tham số” thì chưa đủ để phân biệt tối ưu với thích nghi.","source":"2.2.2.E","stimulus":""},{"id":19,"exam":1,"calculation":false,"stem":"Theo số liệu trong chương, đến năm 1987 đã có khoảng bao nhiêu hệ chuyên gia?","correct":"B","options":{"A":"Đã có khoảng 100 hệ chuyên gia.","B":"Đã có hơn 1.000 hệ chuyên gia.","C":"Mới có khoảng 50 hệ chuyên gia.","D":"Mới có bốn hệ chuyên gia tiêu biểu."},"explanation":"Con số cần nhớ trong tài liệu là hơn 1.000 hệ vào năm 1987. Bốn hệ mang tên riêng chỉ là các ví dụ lịch sử.","source":"2.1.1","stimulus":""},{"id":20,"exam":1,"calculation":false,"stem":"Một hệ tính đúng lệnh chỉnh van nhưng trả kết quả sau thời điểm mà quá trình cần tác động. Yêu cầu nào bị vi phạm trực tiếp?","correct":"A","options":{"A":"Yêu cầu thời gian thực.","B":"Yêu cầu tách cơ sở dữ liệu khỏi cơ sở quy tắc.","C":"Yêu cầu có lời giải thích cho kết luận.","D":"Yêu cầu dùng ngôn ngữ trí tuệ nhân tạo."},"explanation":"Trong vòng điều khiển, tính đúng còn phải đi kèm tính kịp thời. Kết quả chậm có thể ứng với trạng thái mà đối tượng đã đi qua.","source":"2.2.2.C","stimulus":""},{"id":21,"exam":1,"calculation":false,"stem":"Hai thành phần chủ yếu của một hệ chuyên gia là gì?","correct":"C","options":{"A":"Cảm biến và bộ điều khiển.","B":"Bộ thông dịch và bộ lập kế hoạch.","C":"Cơ sở tri thức và bộ suy luận.","D":"Cơ sở dữ liệu và giao diện người dùng."},"explanation":"Cơ sở tri thức cung cấp dữ kiện và quy tắc. Bộ suy luận vận dụng chúng để rút ra kết luận. Bộ thông dịch và bộ lập kế hoạch có thể nằm bên trong bộ suy luận.","source":"2.1.2","stimulus":""},{"id":22,"exam":1,"calculation":false,"stem":"Hệ số CF(E,H) trong một luật biểu thị điều gì?","correct":"A","options":{"A":"Độ tin cậy của kết luận H khi điều kiện E đúng.","B":"Tần suất xuất hiện E trong toàn bộ dữ liệu đo.","C":"Độ chính xác riêng của cảm biến cung cấp E.","D":"Thứ tự ưu tiên của luật trong mọi lần tìm kiếm."},"explanation":"CF mô tả mức tin cậy gắn với liên hệ từ E đến H. Muốn biết tần suất của E hoặc sai số cảm biến cần thông tin khác.","source":"2.1.3.C","stimulus":""},{"id":23,"exam":1,"calculation":false,"stem":"Ví dụ mô phỏng chọn T = 1 ms. Trong mô hình rời rạc của ví dụ, T biểu thị gì?","correct":"B","options":{"A":"Khoảng thời gian cố định giữa hai lần hệ đổi luật.","B":"Khoảng thời gian giữa hai lần lấy mẫu kế tiếp.","C":"Ngưỡng chuyển giữa hai nhánh PID chuyên gia.","D":"Thời gian để sai số chắc chắn tiến về 0."},"explanation":"T xác lập lưới thời gian ứng với chỉ số k. Luật được chọn theo tình trạng sai số nên có thể tiếp tục được dùng trong nhiều mẫu liên tiếp.","source":"2.3.2","stimulus":""},{"id":24,"exam":1,"calculation":false,"stem":"Cách kết hợp nào mô tả đúng điều khiển chuyên gia?","correct":"C","options":{"A":"Mô hình toán chính xác kết hợp bộ lưu lịch sử, với luật chuyên gia chỉ dùng để đặt tên biến.","B":"Cơ sở dữ liệu đo kết hợp giao diện đồ thị để người dùng tự đọc.","C":"Tri thức và suy luận chuyên gia kết hợp phương pháp điều khiển để tác động lên đối tượng.","D":"Hệ nhận dạng tiếng nói kết hợp bộ hiển thị cảnh báo."},"explanation":"Điều khiển chuyên gia đưa tri thức về quá trình và kinh nghiệm vận hành vào quyết định điều khiển, đặc biệt khi đối tượng có yếu tố bất định.","source":"2.2.1","stimulus":""},{"id":25,"exam":1,"calculation":false,"stem":"Một bộ chuyên gia chạy ngay trong ca sản xuất và liên tục cập nhật tham số cho bộ điều khiển tầng dưới. Nhận định nào đúng?","correct":"B","options":{"A":"Nó phải là bộ trực tiếp vì chạy trong ca sản xuất.","B":"Nó có thể là bộ gián tiếp làm việc trực tuyến.","C":"Nó là bộ trực tiếp vì nhận tín hiệu từ cảm biến.","D":"Nó phải là bộ ngoại tuyến vì chỉ đổi tham số."},"explanation":"Trực tuyến nói về lúc hệ hoạt động. Trực tiếp hay gián tiếp phụ thuộc vào vai trò của nó trên đường tạo lệnh điều khiển.","source":"2.2.2.C, E","stimulus":""},{"id":26,"exam":1,"calculation":false,"stem":"Ghép giao diện với mục đích nào là đúng theo quy trình thiết lập hệ chuyên gia?","correct":"B","options":{"A":"Giao diện chuyên gia chỉ nhận kết luận, giao diện người dùng chịu trách nhiệm bảo trì luật.","B":"Giao diện chuyên gia dùng để bổ sung tri thức, giao diện người dùng dùng để trao đổi và nhận kết luận.","C":"Cả hai giao diện đều chỉ dùng để cập nhật tham số cảm biến.","D":"Cả hai giao diện đều chỉ dùng để thay đổi thuật toán tìm kiếm."},"explanation":"Chuyên gia lĩnh vực tham gia xây dựng và bảo trì tri thức. Người sử dụng trao đổi dữ kiện và cần nhận kết luận cùng lời giải thích.","source":"2.1.3.E","stimulus":""},{"id":27,"exam":1,"calculation":false,"stem":"Bộ điều khiển tính được lệnh dưới dạng số, còn cơ cấu nhận lệnh tương tự. Khối nào nằm trên đường đưa lệnh ra đối tượng?","correct":"A","options":{"A":"D/A.","B":"A/D.","C":"Bộ thông dịch luật.","D":"Bộ lĩnh hội tri thức."},"explanation":"D/A chuyển lệnh số thành tín hiệu tương tự để tác động. A/D thực hiện chiều chuyển đổi ngược lại ở đường đo phản hồi.","source":"2.2.2.A","stimulus":""},{"id":28,"exam":1,"calculation":false,"stem":"Trong TH4, nếu ∣e(k)∣ còn dưới M₁, ngoài vùng ε và đạt đúng M₂ thì dùng hệ số nào cho phần tác động theo kₚ·eₘ(k)?","correct":"C","options":{"A":"Hệ số 0, vì sai số nằm ngay ranh giới.","B":"Hệ số 1, vì mọi trường hợp ở M₂ dùng PID thường.","C":"k₁, vì thuộc nhánh ∣e(k)∣ ≥ M₂.","D":"k₂, vì chỉ vượt hẳn M₂ mới dùng k₁."},"explanation":"Bảng TH4 quy định nhánh mạnh dùng k₁ khi độ lớn sai số đạt hoặc vượt M₂. Nhánh giảm k₂ chỉ áp dụng khi ở dưới M₂.","source":"2.3.1 · TH4","stimulus":""},{"id":29,"exam":1,"calculation":false,"stem":"Trong hệ điều khiển chuyên gia, thuật toán vừa ước lượng trạng thái bên trong của đối tượng từ các tín hiệu đã đo. Giá trị ước lượng đó thuộc nhóm nào?","correct":"C","options":{"A":"Luật xử lý do chuyên gia cung cấp.","B":"Chỉ tiêu chất lượng đặt ra trước khi vận hành.","C":"Kết quả trung gian hoặc trạng thái hệ thống.","D":"Ràng buộc vận hành cố định."},"explanation":"Đây là kết quả được thuật toán tính cho trạng thái hiện tại. Nó có thể được dùng làm dữ kiện ở bước suy luận tiếp theo.","source":"2.2.2.D","stimulus":""},{"id":30,"exam":1,"calculation":false,"stem":"Nhóm phát triển xác định hệ cần kiến thức mô tả, xử lý và kiểm soát. Công việc kế tiếp gắn trực tiếp với thiết kế cơ sở tri thức là gì?","correct":"D","options":{"A":"Xây dựng màn hình giải thích kết luận cho người dùng.","B":"Chọn giữa tìm kiếm chiều sâu và chiều rộng.","C":"Xác định ngưỡng sai số M₁ của PID.","D":"Chọn cách biểu diễn các loại kiến thức đó."},"explanation":"Sau khi nhận diện loại tri thức, cần chọn hình thức lưu và biểu đạt phù hợp rồi thiết kế các thao tác quản lý tri thức.","source":"2.1.3.E","stimulus":""},{"id":31,"exam":1,"calculation":false,"stem":"Giá trị nào đóng vai trò chỉ số đánh giá hiệu suất, thay vì số đo tức thời hoặc thông số cấu hình?","correct":"A","options":{"A":"Độ vọt lố của đáp ứng sau một lần đổi giá trị đặt.","B":"Nhiệt độ cảm biến vừa đọc tại một thời điểm.","C":"Số hiệu của kênh đo áp suất.","D":"Giới hạn điện áp đã cài cho cơ cấu chấp hành."},"explanation":"Vọt lố phản ánh chất lượng của cả đáp ứng và có thể dùng để xem có cần cải thiện luật. Một số đo tức thời chỉ mô tả đối tượng tại thời điểm đo.","source":"2.2.2.D","stimulus":""},{"id":32,"exam":1,"calculation":false,"stem":"Kỹ sư xóa một luật đã lỗi thời và lưu luật thay thế để dùng cho các ca sau. Đây là công việc nào?","correct":"B","options":{"A":"Giải thích một kết luận hiện tại.","B":"Quản lý cơ sở tri thức.","C":"Chọn chiến lược tìm kiếm.","D":"Đổi phương thức lấy mẫu."},"explanation":"Lưu, tìm, thêm, xóa và sửa quy tắc thuộc quản lý cơ sở tri thức. Một thay đổi như vậy có thể ảnh hưởng các lần suy luận về sau.","source":"2.1.3.A, E","stimulus":""},{"id":33,"exam":1,"calculation":false,"stem":"Mô tả nào điển hình cho cách biểu diễn bằng mạng ngữ nghĩa?","correct":"A","options":{"A":"Các nút biểu diễn khái niệm và các liên kết mang nghĩa như “là một loại” hoặc “là bộ phận của”.","B":"Danh sách sự kiện được sắp theo thời điểm đo.","C":"Các mệnh đề NẾU… THÌ… kèm hệ số tin cậy của từng kết luận.","D":"Dãy các bước thuật toán dùng để duyệt cây theo chiều sâu."},"explanation":"Mạng ngữ nghĩa làm nổi bật quan hệ giữa các khái niệm. Chẳng hạn, hai nút “động cơ” và “máy điện” có thể nối bằng quan hệ “là một loại”.","source":"2.1.3.C","stimulus":""},{"id":34,"exam":1,"calculation":false,"stem":"Hệ nêu giả thuyết “cảm biến bị lệch”, rồi yêu cầu đối chiếu với thiết bị chuẩn để xem giả thuyết có cơ sở hay không. Hệ đang dùng kiểu nào?","correct":"D","options":{"A":"Điều khiển chuyên gia trực tiếp.","B":"Tìm kiếm theo kinh nghiệm.","C":"Suy luận thuận.","D":"Suy luận ngược."},"explanation":"Dấu hiệu quyết định là hệ đặt giả thuyết trước, sau đó tìm bằng chứng cần có để xác nhận giả thuyết ấy.","source":"2.1.3.B","stimulus":""},{"id":35,"exam":1,"calculation":false,"stem":"Một hệ đọc sai số, áp dụng luật của người vận hành và tự phát lệnh mở van, thay bộ điều khiển thông thường. Hệ thuộc loại nào?","correct":"A","options":{"A":"Điều khiển chuyên gia trực tiếp.","B":"Điều khiển chuyên gia gián tiếp phối hợp.","C":"Điều khiển chuyên gia gián tiếp tối ưu.","D":"Điều khiển chuyên gia gián tiếp tổ chức."},"explanation":"Hãy lần theo nguồn tạo lệnh cuối cùng. Ở đây chính bộ chuyên gia tạo lệnh chấp hành và trực tiếp điều khiển quá trình.","source":"2.2.2.E","stimulus":""},{"id":36,"exam":1,"calculation":false,"stem":"M₁, M₂ và ε trong các luật PID chuyên gia thuộc nhóm đại lượng nào?","correct":"B","options":{"A":"Ba hệ số tỉ lệ, tích phân, vi phân của PID.","B":"Hai ngưỡng biên độ sai số và mức sai số nhỏ cho phép.","C":"Hai hệ số khuếch đại và chu kỳ lấy mẫu.","D":"Hai thời điểm lấy mẫu và tín hiệu đặt."},"explanation":"Tài liệu quy định M₁ &gt; M₂ &gt; 0 và ε &gt; 0. Luật so độ lớn sai số với các mốc này để nhận diện vùng tác động.","source":"2.3.1","stimulus":""},{"id":37,"exam":1,"calculation":false,"stem":"Hệ nào dùng tri thức hóa học để suy luận cấu trúc phân tử?","correct":"D","options":{"A":"MACSYMA.","B":"MYCIN.","C":"HEARSAY.","D":"DENDRAL."},"explanation":"DENDRAL gắn với nhóm Feigenbaum tại Stanford và bài toán cấu trúc phân tử. Dễ nhầm với MACSYMA nếu chỉ nhớ cả hai đều ở giai đoạn đầu.","source":"2.1.1","stimulus":""},{"id":38,"exam":1,"calculation":false,"stem":"Xét ngoài vùng ε và dưới M₁. Nếu e(k)·Δe(k) &lt; 0 và Δe(k)·Δe(k−1) &gt; 0, luật chuyên gia cho lệnh nào?","correct":"A","options":{"A":"u(k) = u(k−1).","B":"u(k) = 0.","C":"u(k) bằng mức tác động tối đa.","D":"u(k) = k₁u(k−1)."},"explanation":"Tích thứ nhất cho thấy biến thiên hiện tại đang đưa sai số về 0. Tích thứ hai dương cho biết hai biến thiên liên tiếp cùng chiều. Đây là TH3, giữ giá trị lệnh đã có.","source":"2.3.1 · TH3","stimulus":""},{"id":39,"exam":2,"calculation":false,"stem":"Theo cấu trúc trong chương, cặp nào thường nằm trong cơ sở tri thức?","correct":"C","options":{"A":"Bộ thông dịch và bộ lập kế hoạch.","B":"Khối lĩnh hội và giao diện giải thích.","C":"Cơ sở quy tắc và cơ sở dữ liệu.","D":"Bộ suy luận và giao diện vận hành."},"explanation":"Cơ sở quy tắc lưu những quan hệ dùng để phán đoán. Cơ sở dữ liệu cung cấp các sự kiện hoặc tình trạng mà hệ xét khi áp dụng quy tắc.","source":"2.1.2","stimulus":""},{"id":40,"exam":2,"calculation":false,"stem":"Trước khi chạy dây chuyền, một chương trình dùng kinh nghiệm chuyên gia để chọn bộ thông số vận hành tối ưu. Trong ca sản xuất, bộ điều khiển thông thường sử dụng bộ thông số đó. Mô tả nào phù hợp?","correct":"B","options":{"A":"Điều khiển trực tiếp, thực hiện trực tuyến.","B":"Chỉnh định tối ưu gián tiếp, thực hiện ngoại tuyến.","C":"Điều khiển trực tiếp, thực hiện ngoại tuyến.","D":"Phối hợp trực tuyến giữa nhiều bộ con."},"explanation":"Công việc lựa chọn tham số diễn ra trước khi chạy, nên là ngoại tuyến. Chương trình cũng không đảm nhiệm việc phát lệnh ở mỗi chu kỳ.","source":"2.2.2.E","stimulus":""},{"id":41,"exam":2,"calculation":false,"stem":"Với ký hiệu trong chương, Δe(k−1) là biểu thức nào?","correct":"C","options":{"A":"e(k) − e(k−1).","B":"e(k) − e(k−2).","C":"e(k−1) − e(k−2).","D":"e(k−2) − e(k−1)."},"explanation":"Δe(k−1) là biến thiên ở bước trước. Muốn tính nó, lấy sai số tại bước k−1 trừ sai số tại bước ngay trước đó là k−2.","source":"2.3.1","stimulus":""},{"id":42,"exam":2,"calculation":false,"stem":"Trong cơ sở tri thức chẩn đoán máy, mục nào là dữ liệu mô tả tình trạng hiện tại?","correct":"D","options":{"A":"“Khi thiếu bằng chứng, hãy kiểm tra thêm nhánh bôi trơn”.","B":"“Nếu có nhiều giả thuyết, xét lỗi thường gặp trước”.","C":"“Nếu nhiệt độ cao và rung mạnh thì nghi hỏng ổ trục”.","D":"“Nhiệt độ ổ trục tại lần đo này cao hơn ngưỡng”."},"explanation":"Dòng ghi kết quả đo là một sự kiện của ca đang xét. Các dòng còn lại chỉ dẫn cách phán đoán hoặc điều hành việc giải quyết vấn đề.","source":"2.1.3.A","stimulus":""},{"id":43,"exam":2,"calculation":false,"stem":"Sau khi đưa ra kết luận, một hệ chỉ rõ những dữ kiện và quy tắc đã dẫn đến kết luận ấy. Hệ đang thực hiện chức năng gì?","correct":"A","options":{"A":"Giải thích.","B":"Dự đoán.","C":"Lập kế hoạch.","D":"Thiết kế."},"explanation":"Yêu cầu ở đây là trả lời “vì sao có kết luận này?”. Dự đoán hướng tới điều sẽ xảy ra, còn lập kế hoạch chọn trình tự hành động.","source":"2.1.1","stimulus":""},{"id":44,"exam":2,"calculation":false,"stem":"Khi đặc tính ma sát thay đổi, bộ điều khiển dùng kinh nghiệm để điều chỉnh lại tham số. Đặc điểm nào đang được khai thác?","correct":"A","options":{"A":"Khả năng thích nghi.","B":"Khả năng truy vấn dữ liệu tĩnh.","C":"Khả năng giải thích kết quả.","D":"Tính linh hoạt khi chỉ chọn giữa các luật cũ."},"explanation":"Thay đổi của đối tượng dẫn tới thay đổi tham số điều khiển. Đây là dấu hiệu phân biệt thích nghi với việc giữ nguyên tham số và chỉ đổi luật đang áp dụng.","source":"2.2.3","stimulus":""},{"id":45,"exam":2,"calculation":false,"stem":"Đã biết e(k)·Δe(k) &lt; 0, các biến thiên đang xét đều khác 0, sai số ở ngoài vùng ε và dưới M₁. Thông tin nào còn cần để phân biệt TH3 với TH4?","correct":"D","options":{"A":"Sai số hiện tại nằm trên hay dưới M₂.","B":"Dấu của riêng e(k).","C":"Lệnh u(k−1) lớn hay nhỏ hơn lệnh u(k−2).","D":"Dấu của Δe(k)·Δe(k−1)."},"explanation":"Tích của hai biến thiên liên tiếp cho biết chúng cùng chiều hay đổi chiều. Tích dương ứng với TH3, tích âm ứng với TH4 trong các điều kiện đã nêu.","source":"2.3.1 · TH3–TH4","stimulus":""},{"id":46,"exam":2,"calculation":false,"stem":"Hệ bắt đầu từ sự kiện “lưu lượng thấp”, áp dụng các luật thỏa điều kiện rồi rút ra nhận định về máy bơm. Đó là suy luận gì?","correct":"A","options":{"A":"Suy luận thuận.","B":"Tìm kiếm theo chiều rộng.","C":"Suy luận hai chiều.","D":"Suy luận ngược."},"explanation":"Suy luận thuận đi từ dữ kiện đến kết luận. “Chiều rộng” lại chỉ cách duyệt các nhánh tìm kiếm, chưa cho biết hệ khởi đầu từ dữ kiện hay giả thuyết.","source":"2.1.3.B","stimulus":""},{"id":47,"exam":2,"calculation":false,"stem":"Sai số khác 0 giữ nguyên qua hai lần lấy mẫu, với ε &lt; ∣e(k)∣ &lt; M₂. Theo bảng năm tình huống, hệ chọn gì?","correct":"C","options":{"A":"Tín hiệu cực đại của TH1.","B":"Giữ nguyên lệnh của TH3.","C":"PID bình thường của TH2.","D":"PI của TH5."},"explanation":"TH2 có điều kiện riêng Δe(k) = 0. Độ lớn sai số ở đây dưới M₂ nhưng còn ngoài vùng ε, nên luật chọn PID bình thường.","source":"2.3.1 · TH2","stimulus":""},{"id":48,"exam":2,"calculation":false,"stem":"Sau khi đối tượng chịu tác động điều khiển, số đo mới được đưa về hệ qua A/D chủ yếu để làm gì?","correct":"D","options":{"A":"Biến toàn bộ số đo thành các luật kinh nghiệm lâu dài ngay lập tức.","B":"Thay mọi tiêu chí đánh giá bằng giá trị của một cảm biến.","C":"Đổi giá trị đặt thành lệnh tương tự cho cơ cấu chấp hành.","D":"Cung cấp tình trạng mới cho lần đánh giá và điều khiển tiếp theo."},"explanation":"Phản hồi cho biết đối tượng đã đáp ứng ra sao. Số đo mới có thể cập nhật dữ kiện hiện hành trước khi hệ suy luận cho chu kỳ sau.","source":"2.2.2.A–B","stimulus":""},{"id":49,"exam":2,"calculation":false,"stem":"Trong luật “If E then H with CF(E,H)”, E và H lần lượt giữ vai trò gì?","correct":"B","options":{"A":"Kết luận và điều kiện tiên quyết.","B":"Điều kiện tiên quyết và giả thuyết hoặc kết luận.","C":"Giả thuyết và độ tin cậy.","D":"Độ tin cậy và tập dữ liệu hiện tại."},"explanation":"E đứng sau “if” nên phải được xét trước. H đứng sau “then” là điều được suy ra khi điều kiện của luật thỏa.","source":"2.1.3.C","stimulus":""},{"id":50,"exam":2,"calculation":false,"stem":"Theo cách phân loại trong chương, PID chuyên gia thuộc loại nào?","correct":"C","options":{"A":"Hệ tư vấn chẩn đoán ngoại tuyến.","B":"Bộ điều khiển chuyên gia gián tiếp phối hợp.","C":"Bộ điều khiển chuyên gia trực tiếp.","D":"Bộ điều khiển chuyên gia gián tiếp tổ chức."},"explanation":"Ở cấu trúc được mô tả, các luật chuyên gia tham gia chọn cách tính tín hiệu u(k) để điều khiển đối tượng ngay ở chu kỳ hiện tại.","source":"2.3.1","stimulus":""},{"id":51,"exam":2,"calculation":false,"stem":"Sai số nằm ngoài vùng cho phép nhỏ và có độ lớn vượt M₁. Hành động đặc trưng của tình huống 1 là gì?","correct":"D","options":{"A":"Chuyển sang PI để tinh chỉnh sai số tĩnh.","B":"Dùng hệ số giảm k₂ để làm yếu bước thay đổi lệnh.","C":"Giữ lệnh ở giá trị chu kỳ trước.","D":"Phát lệnh mạnh hoặc tối đa theo chiều làm giảm sai số."},"explanation":"Trong vùng sai số rất lớn, mục tiêu tức thời là kéo sai số về nhanh. Lệnh được đẩy mạnh theo chiều phù hợp với dấu sai số.","source":"2.3.1 · TH1","stimulus":""},{"id":52,"exam":2,"calculation":false,"stem":"Hai cảm biến đang cho kết quả trái ngược về cùng một thiết bị. Theo phân loại trong tài liệu, đây là ví dụ về đặc điểm nào?","correct":"D","options":{"A":"Dữ liệu tĩnh phải được tính lại trong mọi chu kỳ.","B":"Các ràng buộc thiết kế luôn mất hiệu lực khi đo.","C":"Kết quả trung gian của thuật toán luôn chính xác hơn số đo.","D":"Dữ liệu động có thể không đầy đủ hoặc mâu thuẫn."},"explanation":"Hai kết quả đo cùng mô tả trạng thái đang vận hành nhưng không thống nhất. Sự mâu thuẫn cần được xét khi suy luận về thiết bị.","source":"2.2.2.D","stimulus":""},{"id":53,"exam":2,"calculation":false,"stem":"Theo bảng lịch sử trong bản tóm tắt, cặp hệ nào tiêu biểu cho giai đoạn 1965–1971?","correct":"D","options":{"A":"DENDRAL và HEARSAY.","B":"MYCIN và HEARSAY.","C":"MYCIN và MACSYMA.","D":"DENDRAL và MACSYMA."},"explanation":"Giai đoạn đầu được minh họa bằng một hệ suy luận cấu trúc phân tử và một hệ toán học. MYCIN và HEARSAY thuộc nhóm ví dụ của giai đoạn kế tiếp.","source":"2.1.1","stimulus":""},{"id":54,"exam":2,"calculation":false,"stem":"Một chuyên gia bảo trì vừa tìm ra dấu hiệu hỏng mới. Khối nào hỗ trợ tiếp nhận kinh nghiệm ấy để bổ sung vào hệ?","correct":"B","options":{"A":"Bộ chuyển đổi A/D.","B":"Khối lĩnh hội tri thức.","C":"Khối xuất kết luận cho người dùng.","D":"Bộ lập kế hoạch suy luận."},"explanation":"Khối lĩnh hội trao đổi với chuyên gia lĩnh vực để thu nhận và cập nhật tri thức. A/D chỉ số hóa tín hiệu đo.","source":"2.1.2; 2.1.3.A","stimulus":""},{"id":55,"exam":2,"calculation":false,"stem":"Theo trình tự các mốc trong chương, khái niệm “điều khiển chuyên gia” (Expert Control) được đề xuất vào năm nào?","correct":"A","options":{"A":"1986.","B":"1983.","C":"1987.","D":"1977."},"explanation":"Cần phân biệt ba mốc: 1983 là việc đưa hệ chuyên gia vào điều khiển, 1986 gắn với tên khái niệm và 1987 là mốc thống kê số lượng hệ chuyên gia.","source":"2.2.1","stimulus":""},{"id":56,"exam":2,"calculation":false,"stem":"Một hệ lấy giả thuyết làm điểm xuất phát và dùng tìm kiếm theo chiều sâu để kiểm tra các điều kiện. Nhận xét nào đúng?","correct":"C","options":{"A":"Lấy giả thuyết làm điểm xuất phát đồng nghĩa tìm kiếm theo chiều rộng.","B":"Suy luận ngược và tìm kiếm chiều sâu là hai tên gọi của cùng một phương pháp.","C":"“Ngược” chỉ hướng lập luận, “chiều sâu” chỉ chiến lược tìm kiếm.","D":"Có tìm kiếm chiều sâu thì bắt buộc là suy luận thuận."},"explanation":"Hai thuật ngữ trả lời hai câu hỏi khác nhau: hệ bắt đầu từ đâu và nó chọn thứ tự xét các nhánh như thế nào.","source":"2.1.3.B, E","stimulus":""},{"id":57,"exam":2,"calculation":false,"stem":"Bộ chuyên gia chỉ đề xuất giá trị đặt mới. Một bộ điều khiển thông thường ở tầng dưới vẫn tính lệnh tác động lên đối tượng. Cấu trúc này thuộc nhóm nào?","correct":"A","options":{"A":"Điều khiển chuyên gia gián tiếp.","B":"Hệ chỉ giải thích kết luận.","C":"Điều khiển chuyên gia trực tiếp.","D":"Hệ chỉ thu thập tri thức."},"explanation":"Bộ chuyên gia ra quyết định cấp cao, còn bộ điều khiển tầng dưới tạo lệnh. Việc tự động truyền giá trị đặt xuống tầng dưới vẫn phù hợp cấu trúc gián tiếp.","source":"2.2.2.E","stimulus":""},{"id":58,"exam":2,"calculation":false,"stem":"Trong phương trình mô phỏng đã rời rạc hóa, y(k) được xác định trực tiếp từ nhóm giá trị nào?","correct":"D","options":{"A":"Chỉ ba lệnh điều khiển trước đó, không dùng y ở mẫu cũ.","B":"Ba đầu ra trước đó cùng đầu vào u(k) và hai đầu vào trước.","C":"Chỉ đầu vào u(k) và hai sai số trước đó.","D":"Ba đầu ra trước đó và ba đầu vào trước đó."},"explanation":"Trong biểu thức của tài liệu, cả y và u đều xuất hiện với chỉ số k−1, k−2, k−3 ở vế phải. Nhìn các chỉ số trễ sẽ xác định được cần lưu những mẫu nào.","source":"2.3.2","stimulus":""},{"id":59,"exam":2,"calculation":false,"stem":"Một kỹ sư ghi tri thức dưới dạng các đối tượng “máy bơm”, mỗi đối tượng có các ô thuộc tính như công suất, kiểu ổ trục và chế độ làm việc. Cách biểu diễn nào phù hợp nhất?","correct":"C","options":{"A":"Tìm kiếm theo kinh nghiệm.","B":"Luật thực thi.","C":"Khung.","D":"Chuỗi suy luận ngược."},"explanation":"Khung tổ chức kiến thức quanh đối tượng cùng các thuộc tính của nó. Một luật thực thi điển hình lại diễn đạt một quan hệ điều kiện–kết luận.","source":"2.1.3.C","stimulus":""},{"id":60,"exam":2,"calculation":false,"stem":"Khi nhận nhiệm vụ sản xuất mới, bộ cấp trên quyết định dùng những bộ điều khiển nào và sắp xếp chúng thành cấu trúc phù hợp. Vai trò nào sát nhất?","correct":"A","options":{"A":"Tổ chức.","B":"Thích nghi theo biến động tải của cùng một đối tượng.","C":"Tối ưu một tham số của vòng hiện tại.","D":"Phối hợp các vòng đang tương tác."},"explanation":"Từ khóa là tổ chức cấu trúc điều khiển theo yêu cầu nhiệm vụ. Phối hợp nhấn mạnh việc các bộ con đang hoạt động ảnh hưởng lẫn nhau thế nào.","source":"2.2.2.E","stimulus":""},{"id":61,"exam":2,"calculation":false,"stem":"Hai hệ cùng có cơ sở tri thức và bộ suy luận. Dấu hiệu nào cho thấy hệ đang làm điều khiển chuyên gia chứ không chỉ tư vấn cho người dùng?","correct":"A","options":{"A":"Kết luận của hệ được dùng để tự quyết định và tác động lên quá trình.","B":"Hệ có chức năng sửa và xóa quy tắc.","C":"Hệ có thể trình bày kết luận bằng lời.","D":"Người dùng có thể nhập dữ kiện qua giao diện."},"explanation":"Phải xét mục đích và đường đi của quyết định. Một hệ tư vấn có thể có đủ giao diện và quy tắc nhưng vẫn để người dùng thực hiện hành động.","source":"2.2.2.C","stimulus":""},{"id":62,"exam":2,"calculation":false,"stem":"Vì sao điều khiển chuyên gia thường đòi hỏi khả năng chống nhiễu cao?","correct":"D","options":{"A":"Hệ chuyên gia chỉ suy luận được khi mọi dữ kiện là số nguyên.","B":"Nhiễu chỉ làm thay đổi cách bố trí biểu tượng trên giao diện.","C":"Mọi hệ điều khiển chuyên gia đều chạy ngoại tuyến.","D":"Số đo nhiễu có thể làm hệ chọn sai luật và phát lệnh lên đối tượng thật."},"explanation":"Nhiễu trên đường phản hồi có thể ảnh hưởng trực tiếp đến quyết định trong vòng kín. Do đó độ tin cậy của tác động điều khiển là yêu cầu thiết kế quan trọng.","source":"2.2.2.B–C","stimulus":""},{"id":63,"exam":2,"calculation":false,"stem":"MACSYMA, đôi khi ghi là MACSMA trong đề, gắn với lĩnh vực và cơ sở nào?","correct":"B","options":{"A":"Hóa học, Stanford.","B":"Toán học, MIT.","C":"Toán học, Stanford.","D":"Nhận dạng giọng nói, MIT."},"explanation":"Bản tóm tắt ghi MACSYMA là hệ chuyên gia toán học phát triển tại MIT. Hai cách viết tên trong tài liệu đều chỉ cùng hệ trong câu hỏi này.","source":"2.1.1","stimulus":""},{"id":64,"exam":2,"calculation":false,"stem":"Chuyên gia yêu cầu “tăng lực tác động khi sai số quá lớn”, nhưng cơ cấu chấp hành cần một giá trị lệnh cụ thể. Công nghệ nào giải quyết khoảng cách này?","correct":"B","options":{"A":"Chọn kích cỡ màn hình hiển thị cho người vận hành.","B":"Chuyển tri thức định tính thành tín hiệu điều khiển định lượng.","C":"Chuyển tín hiệu tương tự thành mẫu số để lưu trữ.","D":"Tăng số bản ghi trong cơ sở dữ liệu."},"explanation":"Hệ cần ánh xạ mô tả như “quá lớn”, “tăng mạnh” sang giá trị hoặc mức tác động mà cơ cấu có thể thực thi. Số hóa tín hiệu đo là một công việc khác.","source":"2.2.3","stimulus":""},{"id":65,"exam":2,"calculation":false,"stem":"Nhóm nào chỉ gồm các ngôn ngữ được nêu để phát triển hệ chuyên gia?","correct":"B","options":{"A":"C, MYCIN và HEARSAY.","B":"C, Prolog và Lisp.","C":"MACSYMA, Lisp và DENDRAL.","D":"Prolog, Lisp và CF."},"explanation":"C, Prolog và Lisp là các ngôn ngữ lập trình được tài liệu nêu. CF là hệ số độ tin cậy, còn MYCIN, HEARSAY và DENDRAL là tên các hệ.","source":"2.1.3.D","stimulus":""},{"id":66,"exam":2,"calculation":false,"stem":"Ngoài vùng ε, hệ nhận diện TH4 và độ lớn sai số nhỏ hơn M₂. Chọn tác động nào đúng với nhánh này?","correct":"D","options":{"A":"Dùng k₁ để tăng mạnh phần gia tăng.","B":"Dùng PID bình thường như nhánh nhỏ của TH2.","C":"Giữ nguyên tín hiệu như TH3.","D":"Dùng k₂ để giảm phần gia tăng theo kₚ·eₘ(k)."},"explanation":"Cùng ở dưới M₂ nhưng lựa chọn còn phụ thuộc tình huống. TH4 dùng k₂ với 0 &lt; k₂ &lt; 1 để làm yếu bước chỉnh.","source":"2.3.1 · TH4","stimulus":""},{"id":67,"exam":2,"calculation":false,"stem":"Khi kiểm tra giả thuyết H bằng luật “nếu E₁ VÀ E₂ thì H”, hệ mới xác nhận E₁. Theo riêng luật này, bước nào hợp lý?","correct":"A","options":{"A":"Tìm bằng chứng cho E₂ trước khi dùng luật để xác nhận H.","B":"Coi E₂ là đúng vì H đang được đặt làm giả thuyết.","C":"Xác nhận H ngay vì đã biết một phần tiền đề.","D":"Bác bỏ H ngay vì chưa có dữ liệu về E₂."},"explanation":"Tiền đề dùng VÀ nên cần đủ cả hai điều kiện. Thiếu bằng chứng cho E₂ chưa đồng nghĩa có bằng chứng phủ định E₂ hay H.","source":"2.1.3.B–C","stimulus":""},{"id":68,"exam":2,"calculation":false,"stem":"Xét hai mẫu liên tiếp có sai số đều âm, mẫu hiện tại âm hơn mẫu trước. Ngoài vùng sai số rất lớn và vùng ε, tích e(k)·Δe(k) có dấu nào và gợi ra nhánh nào?","correct":"C","options":{"A":"Âm, đủ để kết luận ngay là TH4.","B":"Âm, thuộc nhánh giữ nguyên lệnh của TH3.","C":"Dương, thuộc nhánh sai số tăng về độ lớn của TH2.","D":"Bằng 0, thuộc nhánh điều khiển PI của TH5."},"explanation":"Sai số hiện tại âm và chênh lệch hiện tại trừ trước cũng âm. Hai dấu âm cho tích dương, dù giá trị đại số của sai số đang đi xuống.","source":"2.3.1 · TH2","stimulus":""},{"id":69,"exam":2,"calculation":false,"stem":"Hệ dùng các cảnh báo đang có để đề xuất một nguyên nhân, sau đó lấy nguyên nhân ấy làm giả thuyết và kiểm tra các bằng chứng cần thiết. Cả quy trình là gì?","correct":"C","options":{"A":"Tìm kiếm theo chiều sâu.","B":"Hai lượt suy luận ngược.","C":"Suy luận hai chiều.","D":"Hai lượt suy luận thuận."},"explanation":"Giai đoạn đầu đi từ sự kiện tới kết luận tạm thời. Giai đoạn sau đổi hướng, đi từ kết luận tạm thời về các bằng chứng cần kiểm tra.","source":"2.1.3.B","stimulus":""},{"id":70,"exam":2,"calculation":false,"stem":"Trong quy trình thiết lập hệ chuyên gia, lựa chọn tìm kiếm theo chiều sâu, chiều rộng hay kinh nghiệm thuộc bước nào?","correct":"A","options":{"A":"Thiết kế công cụ suy luận.","B":"Đo sai số của cảm biến.","C":"Thiết kế giao diện người dùng.","D":"Phân loại dữ liệu tĩnh và động."},"explanation":"Chiến lược tìm kiếm quyết định cách thăm dò các hướng giải khi suy luận. Đây là quyết định về phương pháp giải bài toán.","source":"2.1.3.E","stimulus":""},{"id":71,"exam":2,"calculation":false,"stem":"Hệ quan sát sai số qua nhiều lượt vận hành vòng kín rồi rút ra một quy tắc xử lý cho tình trạng hay lặp lại. Quy tắc này có nguồn gốc nào?","correct":"C","options":{"A":"Một quy trình do chuyên gia nhập sẵn trước khi chạy thử.","B":"Giới hạn vận hành do nhà chế tạo công bố.","C":"Kinh nghiệm thực nghiệm từ phản ứng của hệ.","D":"Một định luật vật lý đã được dùng để lập mô hình."},"explanation":"Việc quan sát tác động và sai số sau tác động cung cấp bằng chứng thực tế để xây dựng quy tắc điều khiển cho những tình huống tương tự.","source":"2.2.2.B, D","stimulus":""},{"id":72,"exam":2,"calculation":false,"stem":"Nếu cơ sở quy tắc giữ nguyên nhưng kỹ sư thay chiến lược chọn luật cần xét tiếp, thay đổi chủ yếu nằm ở đâu?","correct":"B","options":{"A":"Kho dữ liệu sự kiện.","B":"Bộ suy luận.","C":"Khối tiếp nhận tri thức.","D":"Cảm biến đầu vào."},"explanation":"Nội dung từng luật vẫn như cũ. Điều thay đổi là cách tìm kiếm, lựa chọn và vận dụng luật trong quá trình lập luận.","source":"2.1.2–2.1.3","stimulus":""},{"id":73,"exam":2,"calculation":false,"stem":"Trong các cặp “hệ chuyên gia – nhiệm vụ” sau, cặp nào ghép đúng?","correct":"B","options":{"A":"MYCIN – nhận dạng tín hiệu tiếng nói.","B":"HEARSAY – nhận dạng giọng nói.","C":"DENDRAL – thực hiện các phép toán ký hiệu.","D":"MACSYMA – lập giả thuyết về cấu trúc phân tử."},"explanation":"HEARSAY xử lý bài toán nhận dạng giọng nói. Nhiệm vụ về phân tử thuộc DENDRAL, còn các phép toán gắn với MACSYMA.","source":"2.1.1","stimulus":""},{"id":74,"exam":2,"calculation":false,"stem":"Ở TH2 tăng cường, công thức có dạng u(k) = u(k−1) + k₁{phần gia tăng PID}. Đại lượng nào được k₁ khuếch đại trực tiếp?","correct":"B","options":{"A":"Riêng hệ số tích phân của mọi chu kỳ sau.","B":"Phần thay đổi lệnh do ba thành phần PID ở bước hiện tại.","C":"Toàn bộ lệnh trước đó u(k−1).","D":"Giá trị đặt dùng để tính sai số."},"explanation":"Vị trí của dấu ngoặc xác định phạm vi nhân của k₁. Lệnh cũ được giữ rồi cộng thêm phần gia tăng đã khuếch đại.","source":"2.3.1","stimulus":""},{"id":75,"exam":2,"calculation":false,"stem":"Khi đặc tính lò thay đổi theo tải, bộ chuyên gia phân tích dữ liệu vận hành rồi tinh chỉnh luật và tham số để duy trì chất lượng. Đây là loại nào?","correct":"D","options":{"A":"Điều khiển chuyên gia trực tiếp thay bộ điều khiển lò.","B":"Điều khiển chuyên gia phối hợp.","C":"Điều khiển chuyên gia tổ chức.","D":"Điều khiển chuyên gia thích nghi."},"explanation":"Điểm chính là hệ điều chỉnh theo biến đổi thực tế của quá trình. Nó có thể thay đổi tham số, quy tắc hoặc giá trị cài đặt để thích ứng.","source":"2.2.2.E","stimulus":""}],"contexts":{}};
+const LETTERS = ["A", "B", "C", "D"];
+const examSets = [1, 2].map(number => DATA.questions.filter(q => q.exam === number));
+const PAGE_SIZE = 10;
+const STORAGE_KEY = "on-tap-he-chuyen-gia-chuong-2:ly-thuyet-75-v1";
+const byId = id => document.getElementById(id);
+const tabs = byId("exam-tabs");
+const stage = byId("stage");
+const palette = byId("question-palette");
+const dialog = byId("confirmation");
+let storageAvailable = true;
+let pendingAction = null;
+
+function newAttempt() {
+  return { index: 0, answers: {}, checked: {}, submitted: false, showScore: false };
+}
+
+function getQuestions(exam) {
+  return examSets[exam];
+}
+
+function loadProgress() {
+  const fresh = { exam: 0, attempts: Array.from({ length: examSets.length }, newAttempt) };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || !Array.isArray(saved.attempts)) return fresh;
+    if (Number.isInteger(saved.exam) && saved.exam >= 0 && saved.exam < fresh.attempts.length) fresh.exam = saved.exam;
+    fresh.attempts.forEach((attempt, exam) => {
+      const previous = saved.attempts[exam];
+      if (!previous) return;
+      if (Number.isInteger(previous.index) && previous.index >= 0 && previous.index < getQuestions(exam).length) {
+        attempt.index = previous.index;
+      }
+      attempt.submitted = previous.submitted === true;
+      attempt.showScore = attempt.submitted && previous.showScore === true;
+      for (const question of getQuestions(exam)) {
+        const answer = previous.answers?.[question.id];
+        if (LETTERS.includes(answer)) {
+          attempt.answers[question.id] = answer;
+          if (previous.checked?.[question.id] === true) attempt.checked[question.id] = true;
+        }
+      }
+    });
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) storageAvailable = false;
+  }
+  return fresh;
+}
+
+const state = loadProgress();
+const active = () => state.attempts[state.exam];
+const questions = () => getQuestions(state.exam);
+const current = () => questions()[active().index];
+const shortNumber = n => String(n).padStart(2, "0");
+
+function saveProgress() {
+  if (storageAvailable) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      storageAvailable = false;
+    }
+  }
+  byId("storage-status").textContent = storageAvailable
+    ? "Tiến độ lưu trên thiết bị này"
+    : "Tiến độ chỉ lưu trong phiên này";
+}
+
+function outcome(question, attempt) {
+  const selected = attempt.answers[question.id];
+  if (!selected) return "blank";
+  if (!attempt.submitted && !attempt.checked[question.id]) return "selected";
+  return selected === question.correct ? "correct" : "wrong";
+}
+
+function totals(attempt, exam) {
+  const counts = { blank: 0, selected: 0, correct: 0, wrong: 0 };
+  for (const question of getQuestions(exam)) counts[outcome(question, attempt)]++;
+  return counts;
+}
+
+function renderTabs() {
+  tabs.innerHTML = state.attempts.map((attempt, exam) => {
+    const count = totals(attempt, exam);
+    const size = getQuestions(exam).length;
+    const status = attempt.submitted ? count.correct + "/" + size + " đúng" : (size - count.blank) + "/" + size + " đã chọn";
+    return `<button type="button" class="exam-tab" data-exam="${exam}" aria-pressed="${exam === state.exam}">
+      <span><strong>Đề ${exam + 1}</strong><small>${size} câu lý thuyết</small></span>
+      <span class="tab-count">${status}</span>
+    </button>`;
+  }).join("");
+}
+
+const statusText = { blank: "chưa chọn", selected: "đã chọn", correct: "đúng", wrong: "sai" };
+
+function questionButton(question, attempt, activeId) {
+  const result = outcome(question, attempt);
+  return `<button type="button" class="cell ${result}" data-question="${question.id}"${question.id === activeId ? ' aria-current="true"' : ''}
+    aria-label="Câu ${shortNumber(question.id)}, ${statusText[result]}">${shortNumber(question.id)}</button>`;
+}
+
+function renderPalette() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const amount = attempt.submitted ? count.correct : questions().length - count.blank;
+  const label = attempt.submitted ? "Trả lời đúng" : "Đã chọn đáp án";
+  const legend = attempt.submitted
+    ? [["correct", "Đúng"], ["wrong", "Sai"], ["blank", "Bỏ trống"]]
+    : [["blank", "Chưa chọn"], ["selected", "Đã chọn"], ["correct", "Đúng"], ["wrong", "Sai"]];
+  palette.innerHTML = `<h2>Câu hỏi · Đề ${state.exam + 1}</h2>
+    <div class="progress-caption"><span>${label}</span><strong>${amount} / ${questions().length}</strong></div>
+    <progress value="${amount}" max="${questions().length}" aria-label="${label}"></progress>
+    <nav class="grid" aria-label="Chuyển đến câu hỏi">${questions().map(q => questionButton(q, attempt, attempt.showScore ? null : current().id)).join("")}</nav>
+    <div class="legend">${legend.map(([kind, label]) => `<span><i class="swatch ${kind}" aria-hidden="true"></i>${label}</span>`).join("")}</div>
+    <div class="side-actions">
+      <button type="button" class="action primary" data-action="${attempt.submitted ? "score" : "submit"}"${attempt.showScore ? " disabled" : ""}>
+        ${attempt.submitted ? "Xem kết quả" : "Nộp bài"}
+      </button>
+      <button type="button" class="text-action" data-action="reset"${!attempt.submitted && !Object.keys(attempt.answers).length ? " disabled" : ""}>Làm lại đề</button>
+    </div>`;
+}
+
+function contextBlock(question) {
+  const cue = DATA.contexts[question.context];
+  if (!cue) return "";
+  const rows = cue.table;
+  const table = rows ? `<div class="table-scroll"><table class="cue-table" aria-label="Bảng dữ kiện chung">
+    <thead><tr>${rows[0].map(cell => `<th scope="col">${cell}</th>`).join("")}</tr></thead>
+    <tbody>${rows.slice(1).map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>` : "";
+  return `<section class="context"><h3>${cue.title}</h3><p>${cue.description}</p>${table}</section>`;
+}
+
+function answerOption(question, letter, selected, locked) {
+  const right = locked && letter === question.correct;
+  const wrong = locked && letter !== question.correct && letter === selected;
+  const css = right ? "is-correct" : wrong ? "is-wrong" : letter === selected ? "is-selected" : "";
+  const label = right ? "Đáp án đúng" : wrong ? "Bạn chọn" : "";
+  return `<label class="choice ${css}${locked ? " is-disabled" : ""}">
+    <input type="radio" name="answer-${question.id}" value="${letter}"${letter === selected ? " checked" : ""}${locked ? " disabled" : ""}>
+    <span class="letter">${letter}</span>
+    <span>${question.options[letter]}</span>
+    ${label ? `<span class="choice-tag">${label}</span>` : ""}
+  </label>`;
+}
+
+function questionMarkup(q) {
+  const attempt = active();
+  const selected = attempt.answers[q.id];
+  const locked = attempt.submitted || attempt.checked[q.id] === true;
+  const result = outcome(q, attempt);
+  const index = q.id - questions()[0].id;
+  const cue = DATA.contexts[q.context];
+  const showContext = cue && (index % PAGE_SIZE === 0 || q.id === cue.start);
+  const feedbackHeading = result === "correct" ? `Đúng · Đáp án ${q.correct}`
+    : result === "wrong" ? `Bạn chọn ${selected} · Đáp án ${q.correct}`
+      : `Câu bỏ trống · Đáp án ${q.correct}`;
+  return `<article class="question-block" id="question-${q.id}" data-question-id="${q.id}">
+    <div class="question-top">
+      <div class="question-meta"><span class="question-index">Câu ${shortNumber(q.id)} · ${index + 1}/${questions().length}</span>
+        <span class="type-label">Lý thuyết</span></div>
+      <a href="#question-palette" class="jump-link">Danh sách câu ↓</a>
+    </div>
+    ${showContext ? contextBlock(q) : ""}
+    <h2 class="stem" id="question-stem-${q.id}" tabindex="-1">${q.stem}</h2>
+    ${q.stimulus}
+    <div class="options" role="radiogroup" aria-labelledby="question-stem-${q.id}">
+      ${LETTERS.map(letter => answerOption(q, letter, selected, locked)).join("")}
+    </div>
+    ${locked ? `<section class="feedback ${result}" id="answer-feedback-${q.id}" tabindex="-1">
+      <p class="feedback-title">${feedbackHeading}</p><div class="solution">${q.explanation}<small class="question-ref">Đối chiếu bản tóm tắt · mục ${q.source}</small></div></section>`
+      : `<div class="question-check">
+        <button type="button" class="action primary" data-action="check"${selected ? "" : " disabled"}>Kiểm tra đáp án</button>
+      </div>`}
+  </article>`;
+}
+
+function renderQuestion() {
+  const attempt = active();
+  const start = Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, questions().length);
+  const lastPage = end === questions().length;
+  const nextAction = lastPage ? (attempt.submitted ? "score" : "submit") : "next";
+  const nextLabel = lastPage ? (attempt.submitted ? "Xem kết quả" : "Nộp bài") : "Câu tiếp theo →";
+  stage.innerHTML = questions().slice(start, end).map(questionMarkup).join("") + `
+    <div class="actions group-navigation">
+      <button type="button" class="action" data-action="prev"${start === 0 ? " disabled" : ""}>← Câu trước</button>
+      <div class="actions-right">
+        <button type="button" class="action primary" data-action="${nextAction}">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+function renderScore() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const reviewSets = [["wrong", "Xem câu sai"], ["blank", "Xem câu bỏ trống"]];
+  stage.innerHTML = `<p class="question-index">Đề ${state.exam + 1} · Đã nộp bài</p>
+    <h2 class="score-title" id="score-title" tabindex="-1">Kết quả ôn tập</h2>
+    <div class="score-cards">
+      <div class="score-card correct"><strong>${count.correct} / ${questions().length}</strong>Câu đúng</div>
+      <div class="score-card wrong"><strong>${count.wrong}</strong>Câu sai</div>
+      <div class="score-card"><strong>${count.blank}</strong>Bỏ trống</div>
+    </div>
+    <button type="button" class="action primary" data-question="${questions()[0].id}">Xem lại từ câu đầu</button>
+    ${reviewSets.filter(([kind]) => count[kind]).map(([kind, title]) => `<section class="score-review">
+      <h3>${title}</h3><div class="score-nav">${questions().filter(q => outcome(q, attempt) === kind)
+        .map(q => questionButton(q, attempt, null)).join("")}</div>
+    </section>`).join("")}`;
+}
+
+function repaint(moveFocus = false) {
+  saveProgress();
+  renderTabs();
+  renderPalette();
+  if (active().showScore) renderScore();
+  else renderQuestion();
+  if (moveFocus) {
+    const target = active().showScore ? stage : byId("question-" + current().id);
+    byId(active().showScore ? "score-title" : "question-stem-" + current().id).focus({ preventScroll: true });
+    window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 14);
+  }
+}
+
+function goTo(index) {
+  const attempt = active();
+  attempt.index = Math.min(questions().length - 1, Math.max(0, index));
+  attempt.showScore = false;
+  repaint(true);
+}
+
+function ask(title, description, button, action) {
+  pendingAction = action;
+  byId("confirmation-title").textContent = title;
+  byId("confirmation-text").textContent = description;
+  byId("confirm-action").textContent = button;
+  dialog.returnValue = "cancel";
+  dialog.showModal();
+}
+
+function handleAction(action, questionId) {
+  const attempt = active();
+  switch (action) {
+    case "prev": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE - PAGE_SIZE); break;
+    case "next": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE + PAGE_SIZE); break;
+    case "check": {
+      const q = questions().find(question => question.id === questionId);
+      if (!q || attempt.submitted || attempt.checked[q.id] || !attempt.answers[q.id]) break;
+      attempt.index = q.id - questions()[0].id;
+      attempt.checked[q.id] = true;
+      byId("question-" + q.id).outerHTML = questionMarkup(q);
+      saveProgress();
+      renderTabs();
+      renderPalette();
+      byId("answer-feedback-" + q.id).focus({ preventScroll: true });
+      break;
+    }
+    case "score":
+      attempt.showScore = true;
+      repaint(true);
+      break;
+    case "submit": {
+      const missing = totals(attempt, state.exam).blank;
+      const submit = () => {
+        attempt.submitted = true;
+        attempt.showScore = true;
+        repaint(true);
+      };
+      if (missing) ask("Nộp bài có câu bỏ trống?", `Bạn còn ${missing} câu chưa chọn đáp án. Nộp bài để xem điểm và lời giải.`, "Nộp bài", submit);
+      else submit();
+      break;
+    }
+    case "reset":
+      ask("Làm lại đề " + (state.exam + 1) + "?", "Các đáp án và kết quả của đề này sẽ được xóa.", "Làm lại", () => {
+        state.attempts[state.exam] = newAttempt();
+        repaint(true);
+      });
+      break;
+  }
+}
+
+dialog.addEventListener("close", () => {
+  const action = pendingAction;
+  pendingAction = null;
+  if (dialog.returnValue === "confirm" && action) action();
+});
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.dataset.exam !== undefined) {
+    const exam = Number(button.dataset.exam);
+    if (exam !== state.exam) {
+      state.exam = exam;
+      repaint(true);
+    }
+  } else if (button.dataset.question !== undefined) {
+    goTo(Number(button.dataset.question) - questions()[0].id);
+  } else if (button.dataset.action) {
+    handleAction(button.dataset.action, Number(button.closest(".question-block")?.dataset.questionId));
+  }
+});
+
+stage.addEventListener("change", event => {
+  if (!event.target.matches('input[type="radio"]')) return;
+  const block = event.target.closest(".question-block");
+  if (!block) return;
+  const attempt = active();
+  const q = questions().find(question => question.id === Number(block.dataset.questionId));
+  if (!q || attempt.submitted || attempt.checked[q.id]) return;
+  attempt.index = q.id - questions()[0].id;
+  attempt.answers[q.id] = event.target.value;
+  for (const option of block.querySelectorAll(".choice")) {
+    option.classList.toggle("is-selected", option.contains(event.target));
+  }
+  block.querySelector('[data-action="check"]').disabled = false;
+  saveProgress();
+  renderTabs();
+  renderPalette();
+});
+
+let scrollPending = false;
+window.addEventListener("scroll", () => {
+  if (scrollPending || active().showScore) return;
+  scrollPending = true;
+  requestAnimationFrame(() => {
+    scrollPending = false;
+    const blocks = Array.from(stage.querySelectorAll(".question-block"));
+    if (!blocks.length) return;
+    let visible = blocks[0];
+    for (const block of blocks) {
+      if (block.getBoundingClientRect().top > Math.min(180, window.innerHeight / 4)) break;
+      visible = block;
+    }
+    const index = Number(visible.dataset.questionId) - questions()[0].id;
+    if (index !== active().index) {
+      active().index = index;
+      saveProgress();
+      renderPalette();
+    }
+  });
+}, { passive: true });
+
+repaint();
+</script>
+</body>
+</html>

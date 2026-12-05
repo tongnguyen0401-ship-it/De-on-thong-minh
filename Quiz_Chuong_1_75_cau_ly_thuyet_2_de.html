@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Quiz lý thuyết Chương 1 · Điều khiển thông minh · 2 đề</title>
+<style>
+:root {
+  --paper: #f5f3eb;
+  --card: #fffcf6;
+  --white: #fffefa;
+  --dark: #122c24;
+  --pine: #17513f;
+  --muted: #4e6258;
+  --line: #d9dfd5;
+  --pale: #e4f2ea;
+  --right: #15533b;
+  --wrong: #862e27;
+  --wrong-bg: #f9e9e5;
+  --marked: #f8edcb;
+  --marked-text: #60491c;
+  --focus: #1765a0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--dark); background: var(--paper); line-height: 1.55; }
+button, input { font: inherit; }
+button { color: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .55; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+.header { background: var(--dark); color: #fcf9eb; }
+.header-top { display: flex; align-items: center; justify-content: space-between; padding: 17px 0; gap: 12px; border-bottom: 1px solid #40594d; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 650; font-size: .89rem; }
+.brand-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; color: var(--dark); background: #d8e8bc; font-weight: 850; }
+.save-status { font-size: .8rem; color: #d4e2d5; display: flex; align-items: center; gap: 8px; text-align: right; }
+.save-status::before { content: ""; flex: 0 0 6px; height: 6px; border-radius: 100%; background: #b9d49d; }
+.hero { padding: 30px 0 28px; }
+.chapter { margin: 0 0 4px; color: #d8e8bc; font-weight: 700; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; }
+h1, .score-title { font-family: "Georgia", "DejaVu Serif", serif; font-weight: 600; }
+h1 { color: #fffdf4; margin: 0; font-size: clamp(2rem, 4.1vw, 3.28rem); letter-spacing: -.035em; line-height: 1.15; }
+.exams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 580px; gap: 9px; padding: 0 0 22px; }
+.exam-tab { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border-radius: 11px; border: 1px solid #63786a; background: transparent; color: #f1f5e8; padding: 10px 13px; }
+.exam-tab:hover { background: #254437; }
+.exam-tab[aria-pressed="true"] { background: #e3edcd; color: var(--dark); border-color: #e3edcd; }
+.exam-tab:focus-visible { outline-color: #d8e8bc; }
+.exam-tab strong { display: block; font-size: .96rem; }
+.exam-tab small { display: block; font-size: .75rem; }
+.tab-count { white-space: nowrap; font-size: .74rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 314px; align-items: start; gap: 20px; margin-block: 24px; }
+.panel { border: 1px solid var(--line); border-radius: 17px; background: var(--card); }
+.main-panel { min-width: 0; padding: 26px; }
+.sidebar { min-width: 0; padding: 19px; position: sticky; top: 15px; }
+.question-top { display: flex; justify-content: space-between; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 15px; }
+.question-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.question-index { font-size: .84rem; font-weight: 780; color: var(--pine); }
+.type-label { border-radius: 20px; background: #e9efe6; color: var(--pine); padding: 3px 9px; font-size: .74rem; font-weight: 725; }
+.type-label.calc { color: var(--marked-text); background: var(--marked); }
+.stem { font-size: clamp(1.13rem, 2vw, 1.42rem); line-height: 1.44; margin: 0 0 17px; font-weight: 720; letter-spacing: -.018em; scroll-margin-top: 15px; overflow-wrap: anywhere; }
+.stem:focus, .score-title:focus, .feedback:focus { outline: none; }
+.context { background: #f0f3eb; border: 1px solid #d6ded2; border-left: 4px solid #608568; border-radius: 10px; padding: 12px 14px; margin-bottom: 17px; color: #263c30; font-size: .92rem; }
+.context h3 { font-size: .85rem; font-weight: 800; color: var(--pine); margin: 0 0 4px; }
+.context p { margin: 0; }
+.table-scroll { overflow-x: auto; }
+.cue-table { min-width: min(100%, 345px); margin: 10px 0 1px; border-collapse: collapse; font-size: .86rem; }
+.cue-table th, .cue-table td { padding: 4px 9px; border: 1px solid #c7d6cc; text-align: center; }
+.cue-table th { background: #e1eade; }
+.cue-table td { background: var(--white); }
+.options { display: grid; gap: 8px; }
+.choice { position: relative; display: flex; align-items: baseline; gap: 11px; border-radius: 10px; border: 1px solid #d3ddd2; background: var(--white); padding: 9px 12px; min-height: 47px; overflow-wrap: anywhere; cursor: pointer; }
+.choice:hover { border-color: #688673; }
+.choice:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.letter { flex: 0 0 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 7px; color: var(--pine); background: #e9efe7; font-weight: 800; font-size: .83rem; }
+.choice.is-selected { border-color: #377658; box-shadow: inset 0 0 0 1px #377658; background: #f2f8ef; }
+.choice.is-selected .letter, .choice.is-correct .letter { background: var(--pine); color: #fff; }
+.choice.is-correct { border-color: #719f80; background: var(--pale); }
+.choice.is-wrong { border-color: #b7766b; background: var(--wrong-bg); }
+.choice.is-wrong .letter { background: var(--wrong); color: #fff; }
+.choice.is-disabled { cursor: default; }
+.choice.is-disabled:not(.is-selected, .is-correct, .is-wrong):hover { border-color: #d3ddd2; }
+.choice.is-disabled input { pointer-events: none; }
+.choice-tag { font-size: .73rem; font-weight: 750; flex-shrink: 0; margin-left: auto; align-self: center; color: var(--right); }
+.is-wrong .choice-tag { color: var(--wrong); }
+.feedback { margin-top: 16px; padding: 12px 15px; border-radius: 10px; background: var(--pale); color: #1d4835; }
+.feedback.wrong { background: var(--wrong-bg); color: var(--wrong); }
+.feedback.blank { background: #f0f0e9; color: var(--dark); }
+.feedback .feedback-title { font-weight: 800; margin: 0 0 4px; }
+.feedback p { margin: 0; }
+.solution-steps { margin: .45rem 0 0; padding-left: 1.55rem; }
+.solution-steps li + li { margin-top: .4rem; }
+.solution-steps li::marker { font-weight: 700; }
+.question-block + .question-block { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 26px; }
+.question-check { display: flex; justify-content: flex-end; margin-top: 16px; }
+.group-navigation { border-top: 1px solid var(--line); padding-top: 20px; }
+.actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.actions-right { display: flex; flex-wrap: wrap; margin-left: auto; gap: 8px; }
+.action { border: 1px solid #bacabd; border-radius: 9px; min-height: 43px; padding: 8px 13px; font-size: .86rem; font-weight: 740; background: transparent; color: var(--pine); }
+.action:not(:disabled):hover { background: #e8f0e8; }
+.action.primary { background: var(--pine); border-color: var(--pine); color: #fffefa; }
+.action.primary:not(:disabled):hover { background: #0d3c2b; }
+.action.small { padding: 5px 10px; min-height: 34px; }
+.jump-link { display: none; font-size: .82rem; color: var(--pine); font-weight: 720; }
+.sidebar h2 { font-size: 1.02rem; margin: 0 0 8px; }
+.progress-caption { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: var(--muted); font-size: .82rem; }
+.progress-caption strong { color: var(--pine); font-size: .88rem; font-variant-numeric: tabular-nums; }
+progress { width: 100%; height: 7px; display: block; margin-block: 5px 15px; border: 0; border-radius: 9px; background: #e4e9df; color: var(--pine); overflow: hidden; }
+progress::-webkit-progress-bar { background: #e4e9df; border-radius: 9px; }
+progress::-webkit-progress-value { background: var(--pine); border-radius: 9px; }
+progress::-moz-progress-bar { background: var(--pine); border-radius: 9px; }
+.grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.cell { display: grid; place-content: center; min-height: 30px; padding: 0; border-radius: 6px; background: var(--white); border: 1px solid #d0d9cf; color: #344e40; font-size: .73rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.cell:hover { border-color: var(--pine); }
+.cell[aria-current="true"] { outline: 2px solid var(--pine); outline-offset: 1px; }
+.cell[aria-current="true"]:focus-visible { outline: 3px solid var(--focus); }
+.cell.selected, .swatch.selected { color: var(--marked-text); background: var(--marked); border-color: #d7bb7a; }
+.cell.correct, .swatch.correct { color: var(--right); background: var(--pale); border-color: #93b7a0; }
+.cell.wrong, .swatch.wrong { color: var(--wrong); background: var(--wrong-bg); border-color: #d7a59c; }
+.legend { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 4px; margin: 13px 0 15px; font-size: .74rem; color: var(--muted); }
+.legend span { display: flex; gap: 4px; align-items: center; }
+.swatch { width: 10px; height: 10px; background: var(--white); border: 1px solid #d0d9cf; border-radius: 3px; }
+.side-actions { display: grid; gap: 7px; }
+.side-actions .action { padding-inline: 5px; width: 100%; }
+.text-action { background: none; border: none; color: var(--muted); padding: 6px 5px; font-size: .81rem; min-height: 35px; }
+.text-action:hover { color: var(--dark); text-decoration: underline; }
+.score-title { font-size: 2rem; line-height: 1.2; margin: 4px 0 15px; }
+.score-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.score-card { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; color: var(--muted); font-size: .83rem; }
+.score-card strong { display: block; font-size: clamp(1.35rem, 3vw, 1.8rem); font-variant-numeric: tabular-nums; color: var(--pine); }
+.score-card.correct { background: var(--pale); }
+.score-card.wrong { background: var(--wrong-bg); }
+.score-card.wrong strong { color: var(--wrong); }
+.score-review { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+.score-review h3 { font-size: .91rem; margin: 0 0 7px; }
+.score-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.score-nav .cell { width: 33px; min-height: 33px; }
+.foot { color: var(--muted); font-size: .79rem; border-top: 1px solid #d6dfd5; padding: 12px 0 24px; }
+dialog { border: 1px solid var(--line); border-radius: 15px; padding: 21px; max-width: min(410px, calc(100% - 32px)); background: var(--card); color: var(--dark); box-shadow: 0 18px 72px #182a2660; }
+dialog::backdrop { background: #10261f9e; }
+dialog h2 { margin: 0 0 8px; font-size: 1.22rem; }
+dialog p { margin: 0 0 15px; }
+dialog form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+sub, sup { line-height: 0; }
+@media (max-width: 860px) {
+  .wrap { width: calc(100% - 32px); }
+  .layout { grid-template-columns: minmax(0, 1fr) 265px; gap: 13px; }
+  .sidebar { padding: 14px; }
+  .main-panel { padding: 20px; }
+  .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+}
+@media (max-width: 660px) {
+  .wrap { width: calc(100% - 24px); }
+  .layout { grid-template-columns: 1fr; margin-block: 12px 18px; }
+  .sidebar { position: static; }
+  .main-panel { padding: 15px; }
+  .hero { padding: 24px 0 20px; }
+  .header-top { padding-block: 11px; }
+  .exams { padding-bottom: 14px; }
+  .exam-tab { padding: 8px; flex-wrap: wrap; column-gap: 5px; row-gap: 2px; }
+  .tab-count { font-size: .69rem; }
+  .exam-tab { align-content: start; }
+  .jump-link { display: inline; }
+  .choice-tag { display: none; }
+  .cell { min-height: 33px; }
+}
+@media (max-width: 410px) {
+  .exams { gap: 5px; }
+  .exam-tab { padding: 7px 6px; }
+  .grid .cell { font-size: .69rem; }
+  .actions .action { padding: 7px 8px; font-size: .8rem; }
+  .actions-right { gap: 5px; }
+}
+.question-ref{display:block;margin-top:8px;font-size:.78rem;color:#456351}.quiz-table{margin:0 0 14px}.quiz-table caption{text-align:left;padding:4px 0 7px;font-weight:600}</style>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <div class="header-top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> Ôn tập trắc nghiệm</div>
+      <span class="save-status" id="storage-status">Tiến độ lưu trên thiết bị này</span>
+    </div>
+    <div class="hero">
+      <p class="chapter">Chương 1 · Ôn lý thuyết</p>
+      <h1>Điều khiển thông minh</h1>
+    </div>
+    <nav class="exams" id="exam-tabs" aria-label="Chọn đề"></nav>
+  </div>
+</header>
+<main class="wrap layout" id="workspace">
+  <section class="panel main-panel" id="stage" aria-label="Khu vực làm bài"></section>
+  <aside class="panel sidebar" id="question-palette" aria-label="Điều hướng câu hỏi"></aside>
+</main>
+<footer class="wrap foot">Nguồn ôn tập · Bản tóm tắt Chương 1 – Điều khiển thông minh.</footer>
+<noscript><p class="wrap">Bạn cần bật JavaScript trong trình duyệt để làm quiz.</p></noscript>
+<dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-text">
+  <h2 id="confirmation-title"></h2>
+  <p id="confirmation-text"></p>
+  <form method="dialog">
+    <button type="submit" class="action" value="cancel" autofocus>Quay lại</button>
+    <button type="submit" class="action primary" id="confirm-action" value="confirm"></button>
+  </form>
+</dialog>
+<script>
+"use strict";
+
+const DATA = {"questions":[{"id":1,"exam":1,"calculation":false,"stem":"Bộ điều khiển nào thể hiện rõ nhất khả năng điều khiển thông minh?","correct":"A","options":{"A":"Bộ dùng kinh nghiệm các lần vận hành trước để điều chỉnh cách xử lý khi tải đổi.","B":"Bộ lưu toàn bộ số đo sau mỗi ca để người vận hành tự phân tích.","C":"Bộ so sánh sai số với một ngưỡng cố định để đóng hoặc mở rơle.","D":"Bộ tra bảng lệnh theo giờ đã lập sẵn cho từng ca sản xuất."},"explanation":"Dấu hiệu nằm ở việc kinh nghiệm đã tích lũy làm thay đổi quyết định điều khiển. Đo, lưu dữ liệu hoặc phát lệnh tự động đều có thể thực hiện bằng một bộ điều khiển thông thường.","source":"2","stimulus":""},{"id":2,"exam":1,"calculation":false,"stem":"Trong ba dạng hệ được mô tả năm 1971, hệ nào minh họa rõ nhất dạng kết hợp người – máy?","correct":"B","options":{"A":"Nhiều tầng tự động tự lập kế hoạch, thực hiện và phản hồi kết quả.","B":"Người vận hành và máy cùng tham gia phân tích rồi lựa chọn tác động.","C":"Bộ định thời phát lại một chuỗi lệnh cố định sau khi bật nguồn.","D":"Người điều khiển hoàn toàn bằng kinh nghiệm cá nhân, không dùng máy hỗ trợ."},"explanation":"Dạng kết hợp đòi hỏi cả người và máy đều có vai trò trong quá trình điều khiển. Chỉ có người thao tác hoặc toàn bộ các tầng tự động quyết định tương ứng với những cấu trúc khác.","source":"3","stimulus":""},{"id":3,"exam":1,"calculation":false,"stem":"Nếu thiết kế bộ điều khiển dựa vào giả định sai về động học của đối tượng, hậu quả nào có thể xảy ra?","correct":"A","options":{"A":"Đáp ứng thực tế có thể mất ổn định dù mô hình dự đoán ổn định.","B":"Ảnh hưởng của sai mô hình sẽ biến mất khi đóng vòng phản hồi.","C":"Mô hình sẽ tự nhận biết tham số sai ngay sau lần đo đầu tiên.","D":"Sai số chỉ thay đổi ở chế độ xác lập, quá độ vẫn như thiết kế."},"explanation":"Bộ điều khiển được thiết kế cho động học giả định. Nếu động học thực khác đáng kể, phản hồi có thể không còn tạo được đáp ứng ổn định như dự kiến.","source":"1","stimulus":""},{"id":4,"exam":1,"calculation":false,"stem":"Một robot có bộ điều khiển khớp bám quỹ đạo rất chính xác nhưng thường phải chờ vì hai trạm cùng giao việc cho nó. Khối nào cần cải thiện trực tiếp để giảm xung đột này?","correct":"D","options":{"A":"Khối phản hồi tốc độ của riêng từng khớp.","B":"Bộ lọc tín hiệu vị trí trên quỹ đạo đã chọn.","C":"Mạch đo góc tại động cơ kéo khớp cuối.","D":"Khối lập kế hoạch và phân bố nhiệm vụ giữa các trạm."},"explanation":"Mỗi chuyển động đã bám đúng quỹ đạo. Xung đột phát sinh ở quyết định giao việc giữa các trạm nên lời giải nằm ở cấp lập kế hoạch và điều phối.","source":"2, 8, 9","stimulus":""},{"id":5,"exam":1,"calculation":false,"stem":"Một người vận hành diễn đạt kinh nghiệm bằng câu “nếu nhiệt độ hơi cao thì giảm van một chút”. Phương pháp nào chuyển trực tiếp kiểu tri thức này thành luật điều khiển?","correct":"C","options":{"A":"Điều khiển bằng mạng học từ mẫu có nhãn.","B":"Điều khiển bằng quy hoạch tuyến tính.","C":"Điều khiển mờ.","D":"Điều khiển theo lịch thời gian."},"explanation":"Các cụm “hơi cao”, “một chút” biểu diễn mức độ bằng ngôn ngữ. Điều khiển mờ cho phép dùng những nhận xét ấy trong luật quyết định tác động.","source":"4","stimulus":""},{"id":6,"exam":1,"calculation":false,"stem":"Khi đề bài đồng thời nhắc đến mạng hồi quy, bài toán tối ưu và mốc năm 1982, nên chọn tên nào?","correct":"C","options":{"A":"Albus.","B":"Broomhead và Lowe.","C":"Hopfield.","D":"Grossberg."},"explanation":"Mạng Hopfield được nêu ở mốc 1982 và gắn với cấu trúc hồi quy cùng ứng dụng tối ưu. Albus gắn với CMAC, Grossberg với phân loại mẫu tự tổ chức.","source":"5, 10","stimulus":""},{"id":7,"exam":1,"calculation":false,"stem":"Một hệ dùng dữ liệu mới để cập nhật giá trị hệ số ma sát trong mô hình. Đại lượng nào đang được ước lượng?","correct":"B","options":{"A":"Giá trị đặt của người vận hành.","B":"Tham số của đối tượng.","C":"Trình tự thực hiện các nhiệm vụ.","D":"Hàm mục tiêu của bài toán lập lịch."},"explanation":"Hệ số ma sát mô tả đặc tính của đối tượng. Cập nhật giá trị chưa biết của hệ số từ các số đo là ước lượng tham số.","source":"2, 7","stimulus":""},{"id":8,"exam":1,"calculation":false,"stem":"Trong một ô sản xuất, cặp nhiệm vụ nào được xếp đúng theo thứ tự “rời rạc trước, liên tục sau”?","correct":"B","options":{"A":"Chọn thứ tự đơn hàng → xác nhận kết thúc lô.","B":"Chọn robot nhận lệnh → điều chỉnh tốc độ khớp khi robot di chuyển.","C":"Bám vị trí trục → chọn máy tiếp nhận chi tiết.","D":"Điều chỉnh áp suất → điều chỉnh lưu lượng."},"explanation":"Nhận lệnh là một sự kiện phân công. Sau sự kiện đó, tốc độ khớp là đại lượng động học cần được điều khiển trong suốt chuyển động.","source":"8, 9","stimulus":""},{"id":9,"exam":1,"calculation":false,"stem":"Một nhóm đang nghiên cứu tốc độ động cơ thay đổi ra sao khi có tải mới và cách dùng tốc độ đo được để hiệu chỉnh điện áp. Nhóm chủ yếu đang xử lý phần việc của lĩnh vực nào?","correct":"D","options":{"A":"Biểu diễn tri thức chuyên gia.","B":"Nghiên cứu hoạt động (OR).","C":"Trí tuệ nhân tạo (AI).","D":"Điều khiển tự động (AC)."},"explanation":"Động học cho biết tốc độ biến đổi như thế nào. Việc đưa tốc độ đo được trở lại để sửa lệnh tạo thành phản hồi, đúng với vai trò của AC.","source":"2","stimulus":""},{"id":10,"exam":1,"calculation":false,"stem":"Mục tiêu trực tiếp của một thuật toán tối ưu hóa thông minh trong thiết kế điều khiển là gì?","correct":"D","options":{"A":"Dựng lại chính xác phương trình vật lý bằng mọi giá.","B":"Tính sai số giữa đầu ra và giá trị đặt ở từng mẫu.","C":"Chuyển từng tín hiệu đo thành một nhãn ngôn ngữ.","D":"Tìm nghiệm tối ưu hoặc gần tối ưu theo tiêu chí của bài toán."},"explanation":"Thuật toán đánh giá và tìm kiếm giữa các phương án. Mức độ tốt của mỗi phương án do tiêu chí thiết kế quyết định.","source":"6","stimulus":""},{"id":11,"exam":1,"calculation":false,"stem":"Từ những năm 1960, nhóm tiến bộ nào tạo bối cảnh thuận lợi cho sự phát triển của điều khiển thông minh theo chương?","correct":"A","options":{"A":"Công nghệ vũ trụ, máy tính và trí tuệ nhân tạo.","B":"Điện khí hóa đường sắt, cơ khí chính xác và thủy lực.","C":"Thiết bị tiêu dùng, tàu điện ngầm và xử lý nước.","D":"Viễn thông di động, điện toán đám mây và dữ liệu lớn."},"explanation":"Ba động lực được nêu cho giai đoạn này là vũ trụ, máy tính và AI. Tàu điện ngầm và xử lý nước xuất hiện trong chương với tư cách ví dụ ứng dụng mờ ở giai đoạn sau.","source":"3","stimulus":""},{"id":12,"exam":1,"calculation":false,"stem":"Một hệ chuyên gia có các luật về trạng thái thiết bị. Nó kết hợp các dữ kiện với luật để đề xuất hành động tiếp theo. Công cụ nghiên cứu nào đóng vai trò chính?","correct":"A","options":{"A":"Suy luận và tính toán.","B":"Tối ưu bằng thuật toán bầy đàn.","C":"Điều khiển phản hồi theo sai số.","D":"Học ánh xạ bằng mạng RBF."},"explanation":"Từ dữ kiện và luật đã biết, hệ đi đến kết luận hoặc hành động. Đó là suy luận, một công cụ được chương gắn với hệ chuyên gia, lập kế hoạch và ra quyết định.","source":"8","stimulus":""},{"id":13,"exam":1,"calculation":false,"stem":"Năm 1983, ví dụ của Fuji Electric trong lịch sử điều khiển mờ thuộc lĩnh vực nào?","correct":"B","options":{"A":"Điều khiển động cơ hơi nước.","B":"Xử lý nước.","C":"Phân loại mẫu bằng mạng nơ-ron.","D":"Điều khiển tàu điện ngầm."},"explanation":"Bản tóm tắt gắn Fuji Electric với bộ điều khiển mờ dùng trong xử lý nước. Đây là một mốc khác với ứng dụng giao thông tại Sendai.","source":"4, 10","stimulus":""},{"id":14,"exam":1,"calculation":false,"stem":"Sau khi robot luyện nhiều quỹ đạo, bộ nơ-ron dùng quan hệ đã học để đề xuất lệnh khớp cho quỹ đạo cùng loại. Đặc tính nào được khai thác?","correct":"C","options":{"A":"Khả năng chọn mục tiêu sản xuất từ chi phí nguyên liệu.","B":"Khả năng biến mọi chuyển động thành chuỗi lệnh thời gian cố định.","C":"Khả năng ghi nhớ và vận dụng quan hệ chuyển động đã học.","D":"Khả năng gán sẵn một luật ngôn ngữ cho từng điểm quỹ đạo."},"explanation":"Trong ví dụ, kinh nghiệm được lưu trong mô hình qua quá trình học, rồi được dùng khi tạo lệnh cho chuyển động. Đây là lý do mạng nơ-ron được xét cho robot.","source":"5, 9","stimulus":""},{"id":15,"exam":1,"calculation":false,"stem":"Khi đã thu được nhiều cặp tín hiệu vào – ra của một quá trình phi tuyến, ưu điểm nào của mạng nơ-ron có thể khai thác trực tiếp?","correct":"D","options":{"A":"Bảo đảm tìm được mô hình vật lý duy nhất của quá trình.","B":"Chuyển mọi mẫu đo thành luật ngôn ngữ do chuyên gia viết sẵn.","C":"Biến mọi bài toán điều khiển thành một bài quy hoạch tuyến tính.","D":"Học từ dữ liệu để xấp xỉ quan hệ vào – ra."},"explanation":"Mạng có thể điều chỉnh tham số từ các ví dụ để xấp xỉ ánh xạ phi tuyến. Xấp xỉ được hành vi vào – ra chưa đủ để xác định duy nhất cơ chế vật lý bên trong.","source":"5, 8","stimulus":""},{"id":16,"exam":1,"calculation":false,"stem":"Hệ phát hiện một mẫu rung bất thường, suy ra ổ trục có thể bị mòn và báo cho người vận hành. Hệ đang thực hiện nhiệm vụ nào?","correct":"B","options":{"A":"Bám quỹ đạo chuyển động.","B":"Chẩn đoán lỗi của thiết bị.","C":"Lập lịch khởi động đầu ca.","D":"Tối ưu phân bố nguyên liệu."},"explanation":"Dấu hiệu quyết định là bước suy từ biểu hiện bất thường đến nguyên nhân có thể gây lỗi. Chỉ ghi hoặc hiển thị độ rung vẫn chưa thực hiện bước chẩn đoán này.","source":"1, 9","stimulus":""},{"id":17,"exam":1,"calculation":false,"stem":"Một thuật toán tạo nhiều bộ tham số điều khiển ứng viên. Muốn xác định bộ nào tốt hơn, người thiết kế cần cung cấp gì?","correct":"C","options":{"A":"Tên của người vận hành sẽ chọn lệnh điều khiển.","B":"Mốc thời gian ra đời của phương pháp tìm kiếm.","C":"Tiêu chí đánh giá chất lượng tương ứng với mục tiêu điều khiển.","D":"Nhãn ngôn ngữ cho tên gọi của từng bộ tham số."},"explanation":"Các phương án chỉ có thể được xếp hạng theo một tiêu chí, chẳng hạn mức sai số hoặc năng lượng tiêu hao. Việc tạo được nhiều ứng viên chưa đủ để chọn nghiệm.","source":"6","stimulus":""},{"id":18,"exam":1,"calculation":false,"stem":"Một bộ điều khiển lưu dữ liệu sau mỗi ca. Bằng chứng nào cho thấy hệ đã thực sự dùng dữ liệu để học?","correct":"A","options":{"A":"Ở ca sau, hệ dùng quan hệ rút từ dữ liệu cũ để xử lý tốt hơn một tình huống tương tự.","B":"Dung lượng tệp nhật ký tăng theo số lần lấy mẫu.","C":"Người vận hành có thể xuất toàn bộ nhật ký thành bảng.","D":"Các mẫu mới được ghi dấu thời gian chính xác hơn trước."},"explanation":"Học tập đòi hỏi thông tin tích lũy tác động đến khả năng xử lý sau này. Tệp lớn hay dấu thời gian chính xác chỉ cho thấy hệ đã ghi được dữ liệu.","source":"7","stimulus":""},{"id":19,"exam":1,"calculation":false,"stem":"Trong biểu thức IC = AC ∩ AI ∩ OR, ký hiệu ∩ diễn đạt ý nào?","correct":"D","options":{"A":"Mỗi hệ chỉ được chọn đúng một trong ba lĩnh vực để thiết kế.","B":"Ba lĩnh vực là ba bước phải thực hiện theo thứ tự từ trái qua phải.","C":"Kết quả của OR luôn được lấy làm tín hiệu phản hồi cho AC.","D":"Điều khiển thông minh kết hợp đóng góp của cả ba lĩnh vực."},"explanation":"Đây là cách mô tả nền tảng liên ngành của IC. Dấu giao nêu sự kết hợp về phương pháp, còn thứ tự viết các chữ viết tắt không phải trình tự xử lý.","source":"2","stimulus":""},{"id":20,"exam":1,"calculation":false,"stem":"CIMS trong nhóm ứng dụng của chương chỉ hệ thống nào?","correct":"B","options":{"A":"Mạng thu thập dữ liệu nhiệt độ.","B":"Hệ thống sản xuất tích hợp máy tính.","C":"Hệ thống đo lường công nghiệp độc lập.","D":"Bộ điều khiển chuyển động một khớp."},"explanation":"CIMS gắn với việc tích hợp nhiều chức năng sản xuất bằng máy tính, từ lập kế hoạch, phân việc đến điều khiển thiết bị trong dây chuyền.","source":"9","stimulus":""},{"id":21,"exam":1,"calculation":false,"stem":"Phương án nào ghép đúng nền tảng lý thuyết với người đề xuất và mốc thời gian?","correct":"B","options":{"A":"Mạng RBF – E. H. Mamdani – 1988.","B":"Lý thuyết tập mờ – L. A. Zadeh – 1965.","C":"Lý thuyết tập mờ – E. H. Mamdani – 1974.","D":"Mô hình CMAC – L. A. Zadeh – 1975."},"explanation":"Zadeh đề xuất lý thuyết tập mờ năm 1965. Mamdani gắn với ứng dụng điều khiển dựa trên nền tảng đó, còn CMAC và RBF thuộc nhánh nơ-ron.","source":"4, 10","stimulus":""},{"id":22,"exam":1,"calculation":false,"stem":"Theo chương, lý do quan trọng khiến AI và hệ chuyên gia được đưa vào điều khiển từ đầu những năm 1980 là gì?","correct":"C","options":{"A":"Cần biểu diễn mọi kinh nghiệm bằng một mô hình tuyến tính chính xác.","B":"Cần loại bỏ bước ra quyết định khỏi các hệ điều khiển công nghiệp.","C":"Cần xử lý tri thức định tính, thông tin chưa chắc chắn và các tình huống cần suy luận.","D":"Cần thay mọi phép đo liên tục bằng một lịch tác động theo giờ."},"explanation":"Nhiều tình huống vận hành được mô tả bằng dấu hiệu hoặc kinh nghiệm chưa thể viết thành phương trình chính xác. AI và hệ chuyên gia cung cấp cách dùng loại tri thức này khi quyết định.","source":"9","stimulus":""},{"id":23,"exam":1,"calculation":false,"stem":"Theo bảng mốc của chương, quan hệ giữa năm 1971 và năm 1977 trong lịch sử điều khiển thông minh là gì?","correct":"D","options":{"A":"Năm 1971 ra đời tập mờ, năm 1977 bộ điều khiển hơi nước được thử nghiệm.","B":"Năm 1971 xuất hiện mạng BP, năm 1977 mạng RBF được đề xuất.","C":"Năm 1971 Saridis phát triển khung lý thuyết, năm 1977 mới đề xuất khái niệm.","D":"Năm 1971 đề xuất khái niệm, năm 1977 Saridis phát triển tiếp khung lý thuyết."},"explanation":"Bản tóm tắt gắn lần đề xuất khái niệm với giáo sư Fu vào năm 1971 và gắn bước phát triển khung lý thuyết với G. N. Saridis vào năm 1977.","source":"2, 10","stimulus":""},{"id":24,"exam":1,"calculation":false,"stem":"Một lò sấy khó lập mô hình, nhưng người vận hành mô tả được khi nào cần tăng hoặc giảm nhiệt và tăng giảm mạnh đến đâu. Yếu tố nào khiến điều khiển mờ phù hợp?","correct":"C","options":{"A":"Có thể coi mọi thay đổi của độ ẩm là nhiễu ngẫu nhiên có phân bố đã biết.","B":"Có thể suy ra sẵn một hàm truyền tuyến tính chính xác từ tên các mức nhiệt.","C":"Có thể diễn đạt kinh nghiệm vận hành thành luật trên các mức ngôn ngữ.","D":"Có thể xác định lịch phát lệnh cố định chỉ từ thời gian bắt đầu sấy."},"explanation":"Điểm thuận lợi là chuyên gia đã biết mối liên hệ định tính giữa tình trạng lò và hành động cần làm. Các luật mờ khai thác trực tiếp loại tri thức đó.","source":"4","stimulus":""},{"id":25,"exam":1,"calculation":false,"stem":"Nếu đề cho cặp tác giả Broomhead và Lowe cùng mốc năm 1988, tên mô hình nào khớp?","correct":"A","options":{"A":"Mạng RBF.","B":"Mô hình tự tổ chức của Grossberg.","C":"Mô hình CMAC.","D":"Mạng Hopfield."},"explanation":"Trong bảng ghi nhớ, Broomhead và Lowe đi với RBF. Hopfield, CMAC và mô hình Grossberg đều được nêu ở các mốc trước đó.","source":"5, 10","stimulus":""},{"id":26,"exam":1,"calculation":false,"stem":"Trong các mô hình sau, mô hình nào do J. S. Albus đề xuất và được nêu làm ví dụ cho điều khiển chuyển động các khớp robot?","correct":"D","options":{"A":"RBF.","B":"BP.","C":"Hopfield.","D":"CMAC."},"explanation":"Chương gắn Albus với CMAC năm 1975 và nhắc lại CMAC trong ứng dụng điều khiển chuyển động robot. Hai dấu hiệu tác giả và ứng dụng cùng dẫn tới một mô hình.","source":"5, 9","stimulus":""},{"id":27,"exam":1,"calculation":false,"stem":"Hệ nhận xét “tiếng máy hơi khác thường”, kết hợp với một cảnh báo nhiệt độ để đề xuất kiểm tra ổ trục. Vì sao suy luận chuyên gia hữu ích ở đây?","correct":"A","options":{"A":"Có thể kết hợp nhận xét định tính với dữ kiện đo để đề xuất hướng kiểm tra.","B":"Có thể dùng một cảnh báo nhiệt độ để xác định duy nhất nguyên nhân hỏng.","C":"Có thể chuyển chữ “hơi” thành một giá trị nhiệt độ cố định cho mọi loại máy.","D":"Có thể chứng minh thiết bị đã hỏng chỉ từ lời mô tả âm thanh."},"explanation":"Tình huống có thông tin định tính và bằng chứng chưa đủ chắc chắn. Luật kinh nghiệm cho phép đưa ra giả thuyết để kiểm tra tiếp, phù hợp với vai trò của hệ chuyên gia trong chương.","source":"8, 9","stimulus":""},{"id":28,"exam":1,"calculation":false,"stem":"Một bộ điều khiển lần lượt thử những cấu trúc khác nhau, so sánh chất lượng bám và giữ lại cấu trúc tốt nhất. Tính năng nào chi phối quyết định cuối cùng?","correct":"C","options":{"A":"Nhận dạng mẫu.","B":"Ghi nhớ dữ liệu vận hành.","C":"Tối ưu hóa.","D":"Tự tổ chức thông tin phân tán."},"explanation":"Việc đổi cấu trúc có thể gợi đến tự tổ chức, nhưng ở đây căn cứ chọn là chất lượng bám tốt nhất. So sánh các cấu trúc theo một tiêu chí là tối ưu hóa.","source":"7","stimulus":""},{"id":29,"exam":1,"calculation":false,"stem":"Một kỹ sư muốn giảm điện năng nhưng vẫn giữ sai số bám dưới giới hạn cho phép. Cách phát biểu nào giữ đúng mục tiêu và ràng buộc?","correct":"B","options":{"A":"Chọn phương án ít tốn điện nhất dù sai số vượt giới hạn.","B":"Tìm phương án ít tốn điện nhất trong những phương án thỏa giới hạn sai số.","C":"Chọn phương án đầu tiên có sai số cho phép mà không so sánh điện năng.","D":"Tìm phương án có sai số nhỏ nhất trong mọi phương án, bỏ qua điện năng."},"explanation":"Giới hạn sai số xác định các phương án được chấp nhận. Trong tập đó, điện năng là tiêu chí để xếp hạng và chọn phương án.","source":"6, 7","stimulus":""},{"id":30,"exam":1,"calculation":false,"stem":"Người thợ tự rút kinh nghiệm sau mỗi mẻ nung rồi tự thay đổi cách thao tác, máy chỉ nhận lệnh. Theo ba dạng nêu trong chương, khả năng tự học nằm ở đâu?","correct":"C","options":{"A":"Ở một mạng nơ-ron tự cập nhật trọng số.","B":"Ở tầng máy tự lập kế hoạch sản xuất.","C":"Ở con người trực tiếp thực hiện điều khiển.","D":"Ở thuật toán tối ưu phân bổ nhiên liệu."},"explanation":"Trong tình huống này, người thợ là chủ thể tích lũy kinh nghiệm và đổi cách làm. Không có dữ kiện cho thấy máy tự học hoặc quyết định thay người.","source":"3","stimulus":""},{"id":31,"exam":1,"calculation":false,"stem":"Đặc tính nào giúp phân biệt học tập với tối ưu hóa khi hai quá trình có thể diễn ra trong cùng một hệ?","correct":"D","options":{"A":"Học tập chỉ dùng dữ liệu số, tối ưu hóa chỉ dùng mô tả bằng lời.","B":"Học tập phải có người giám sát, tối ưu hóa phải do máy tự làm.","C":"Học tập chỉ thực hiện khi dừng máy, tối ưu hóa chỉ thực hiện khi máy chạy.","D":"Học tập rút tri thức từ kinh nghiệm, tối ưu hóa chọn phương án theo tiêu chí."},"explanation":"Sự khác nhau nằm ở nhiệm vụ. Một hệ có thể học quan hệ giữa tải và sai số, sau đó dùng quan hệ đã học để tìm tham số có sai số nhỏ nhất.","source":"7","stimulus":""},{"id":32,"exam":1,"calculation":false,"stem":"Hệ lưu kinh nghiệm về các lần hỏng trước, rồi suy luận nguyên nhân khi gặp tổ hợp triệu chứng mới. Năng lực này gắn trực tiếp nhất với lĩnh vực nào?","correct":"A","options":{"A":"Trí tuệ nhân tạo.","B":"Phân tích đáp ứng quá độ.","C":"Điều khiển phản hồi trạng thái.","D":"Nghiên cứu hoạt động."},"explanation":"Ghi nhớ kinh nghiệm và dùng tri thức để suy luận là hai chức năng điển hình của AI. Đề bài chưa nêu một tiêu chí tối ưu hay một luật phản hồi trạng thái.","source":"2","stimulus":""},{"id":33,"exam":1,"calculation":false,"stem":"Khi chuyển từ điều khiển vòng hở sang vòng kín, thay đổi nào quyết định sự khác biệt?","correct":"B","options":{"A":"Bộ điều khiển chuyển từ mạch tương tự sang chương trình số.","B":"Kết quả đo ở đầu ra được đưa về để điều chỉnh tác động điều khiển.","C":"Giá trị đặt được thay bằng một lịch tác động định trước.","D":"Đối tượng được bổ sung thêm một cơ cấu chấp hành."},"explanation":"Vòng kín tạo đường phản hồi từ kết quả vận hành đến quyết định điều khiển. Một hệ số hóa hoặc có nhiều cơ cấu chấp hành vẫn có thể làm việc vòng hở.","source":"3","stimulus":""},{"id":34,"exam":1,"calculation":false,"stem":"Theo cách chia giai đoạn của chương, hướng nghiên cứu nào tiêu biểu cho thời kỳ từ năm 1979 trở đi?","correct":"B","options":{"A":"Thay các luật mờ bằng cách bật tắt theo lịch.","B":"Phát triển điều khiển mờ có hiệu suất cao.","C":"Xây dựng những cơ sở đầu tiên của toán học mờ.","D":"Bắt đầu xuất hiện các bộ điều khiển mờ đơn giản."},"explanation":"Chương phân biệt giai đoạn hình thành lý thuyết, giai đoạn các bộ điều khiển đơn giản và giai đoạn hướng tới hiệu suất cao. Mốc 1979 mở đầu giai đoạn thứ ba trong cách chia này.","source":"4","stimulus":""},{"id":35,"exam":1,"calculation":false,"stem":"Một lò phản ứng tăng nhiệt ngoài giới hạn cho phép. Hệ tự kích hoạt chế độ bảo vệ theo tình trạng hiện thời. Hành động vừa nêu thuộc nhiệm vụ nào?","correct":"D","options":{"A":"Lập lịch khởi động đầu ca.","B":"Nhận dạng tham số định kỳ.","C":"Dự báo nhu cầu sản xuất.","D":"Xử lý tình huống khẩn cấp."},"explanation":"Chi tiết quyết định là hệ đã hành động khi xuất hiện tình trạng bất thường cần bảo vệ. Chẩn đoán nguyên nhân hoặc lập lịch là các công việc khác có thể diễn ra trước hay sau đó.","source":"1, 9","stimulus":""},{"id":36,"exam":1,"calculation":false,"stem":"Một nhóm chọn được bộ tham số có sai số nhỏ nhất trong tất cả phương án đã thử cho một hệ phi tuyến. Có thể kết luận gì từ riêng kết quả đó?","correct":"A","options":{"A":"Đó là bộ tốt nhất trong các phương án đã thử theo tiêu chí sai số.","B":"Hệ với bộ tham số này sẽ ổn định trước mọi thay đổi của đối tượng.","C":"Đó cũng chắc chắn là bộ tiêu hao ít năng lượng nhất.","D":"Đó chắc chắn là nghiệm tối ưu toàn cục của mọi phương án có thể có."},"explanation":"So sánh thực nghiệm chỉ xếp hạng được các phương án đã xét theo đúng tiêu chí đã dùng. Vì vậy chương nêu cả khả năng tìm nghiệm gần tối ưu.","source":"6","stimulus":""},{"id":37,"exam":1,"calculation":false,"stem":"Một mô hình lò nung khớp tốt ở tải nhẹ. Khi tăng tải, cùng một mức mở van lại gây biến đổi nhiệt độ khác hẳn dự đoán. Giả định nào của thiết kế cũ cần xem xét trước?","correct":"C","options":{"A":"Cơ cấu chấp hành có thể nhận lệnh thay đổi độ mở van.","B":"Bộ điều khiển phải so sánh nhiệt độ với một giá trị đặt.","C":"Mô hình tại tải nhẹ vẫn mô tả đúng lò ở toàn bộ dải tải.","D":"Cảm biến nhiệt độ phải có đơn vị đo xác định."},"explanation":"Quan hệ giữa độ mở van và nhiệt độ đã thay đổi theo chế độ tải. Một mô hình chỉ khớp ở tải nhẹ có thể cho dự đoán sai khi dùng ở chế độ khác.","source":"1","stimulus":""},{"id":38,"exam":1,"calculation":false,"stem":"Một mạng đã học các dạng tín hiệu rung. Khi nhận một đoạn tín hiệu mới, nó xếp đoạn đó vào nhóm “mất cân bằng”. Nhiệm vụ nào vừa được thực hiện?","correct":"A","options":{"A":"Nhận dạng mẫu.","B":"Tổ chức lại các tầng điều khiển.","C":"Tìm lịch vận hành tối ưu.","D":"Phản hồi để bám giá trị đặt."},"explanation":"Đầu ra là tên nhóm của một mẫu tín hiệu. Đây là nhận dạng mẫu, dù kết quả nhận dạng về sau còn có thể được dùng để chẩn đoán hoặc điều khiển.","source":"5","stimulus":""},{"id":39,"exam":2,"calculation":false,"stem":"Phương án nào ghép đúng cả ba lĩnh vực với vai trò điển hình của chúng?","correct":"A","options":{"A":"AI học và suy luận, AC xét động học và phản hồi, OR hỗ trợ tối ưu quyết định.","B":"AI tối ưu quyết định, AC học và suy luận, OR xét động học và phản hồi.","C":"AI xét động học và phản hồi, AC tối ưu quyết định, OR học và suy luận.","D":"AI học và suy luận, AC tối ưu quyết định, OR xét động học và phản hồi."},"explanation":"Hãy nhận diện từ nhiệm vụ. AI khai thác tri thức, AC giải quyết bài toán tác động lên hệ động, còn OR dùng công cụ định lượng để chọn phương án.","source":"2","stimulus":""},{"id":40,"exam":2,"calculation":false,"stem":"Trong những đối tượng sau, đối tượng nào có lý do rõ nhất để cân nhắc điều khiển thông minh?","correct":"D","options":{"A":"Bộ đếm ghi số sản phẩm đi qua theo từng xung cảm biến.","B":"Đồng hồ phát chuông theo một lịch cố định do người dùng nhập.","C":"Động cơ có mô hình chính xác và làm việc mãi tại một điểm danh định.","D":"Dây chuyền có nhiều biến tương tác, đặc tính thay đổi và mô hình mới biết một phần."},"explanation":"Điều khiển thông minh đặc biệt có ích khi nhiệm vụ phức tạp và còn bất định về cấu trúc hoặc tham số. Nhiều biến tương tác làm việc lựa chọn tác động điều khiển khó hơn.","source":"1","stimulus":""},{"id":41,"exam":2,"calculation":false,"stem":"Trong bảng mốc nơ-ron của chương, nhóm PDP năm 1986 được gắn với thuật ngữ nào?","correct":"D","options":{"A":"RBF – hàm cơ sở xuyên tâm.","B":"Mạng Hopfield – mạng hồi quy.","C":"CMAC – mô hình của Albus.","D":"BP – lan truyền ngược."},"explanation":"BP viết tắt cho Back Propagation. Cần phân biệt mục nói về cơ chế học lan truyền ngược với mục về mô hình RBF của Broomhead và Lowe.","source":"5, 10","stimulus":""},{"id":42,"exam":2,"calculation":false,"stem":"Nhà máy dùng quy hoạch tuyến tính để chọn kế hoạch sản xuất có chi phí nhỏ nhất trong giới hạn công suất. Thành phần nào của IC đóng góp công cụ trực tiếp nhất?","correct":"C","options":{"A":"Suy diễn bằng luật chuyên gia.","B":"Học từ mẫu bằng nơ-ron.","C":"Nghiên cứu hoạt động (OR).","D":"Điều khiển tự động (AC)."},"explanation":"Bài toán có các phương án, ràng buộc và tiêu chí chi phí. Quy hoạch tuyến tính thuộc nhóm công cụ định lượng của OR để hỗ trợ quyết định tối ưu.","source":"2","stimulus":""},{"id":43,"exam":2,"calculation":false,"stem":"Theo trình tự khái quát của chương, sau vòng hở và phản hồi vòng kín, các bước kế tiếp được xếp thế nào?","correct":"B","options":{"A":"Thích nghi/bền vững → ngẫu nhiên → tối ưu → thông minh.","B":"Tối ưu → ngẫu nhiên → thích nghi/bền vững → thông minh.","C":"Ngẫu nhiên → tối ưu → thích nghi/bền vững → thông minh.","D":"Tối ưu → thích nghi/bền vững → thông minh → ngẫu nhiên."},"explanation":"Sơ đồ của chương đặt điều khiển tối ưu sau phản hồi vòng kín, tiếp đến là điều khiển ngẫu nhiên rồi thích nghi/bền vững trước khi tới điều khiển thông minh.","source":"3, 11","stimulus":""},{"id":44,"exam":2,"calculation":false,"stem":"Hai kỹ sư cùng dùng máy tính số. Một người lập thứ tự gia công, người kia điều khiển quỹ đạo tay máy theo thời gian. Căn cứ nào đúng để phân biệt hai loại nhiệm vụ?","correct":"B","options":{"A":"Xét chương trình có chạy trên máy tính hay chạy trên bộ xử lý nhúng.","B":"Xét quyết định theo sự kiện hay diễn biến của đại lượng vật lý theo thời gian.","C":"Xét cảm biến gửi tín hiệu bằng dây hay bằng sóng vô tuyến.","D":"Xét giao diện có hiển thị đồ thị hay chỉ hiển thị bảng số."},"explanation":"Máy tính số có thể thực hiện cả hai nhiệm vụ. Lập thứ tự là quyết định rời rạc, còn chuyển động vật lý của tay máy diễn ra theo thời gian dù bộ điều khiển lấy mẫu.","source":"8","stimulus":""},{"id":45,"exam":2,"calculation":false,"stem":"Nhiệt độ của một lò có mức thuộc 0,7 đối với khái niệm “nóng”. Cách hiểu nào phù hợp?","correct":"B","options":{"A":"Xác suất lò đang hỏng do quá nóng là 70%.","B":"Theo cách định nghĩa tập mờ đang dùng, giá trị nhiệt độ ấy phù hợp với nhãn “nóng” ở mức 0,7.","C":"Lò đang tiêu thụ đúng 70% công suất danh định.","D":"Cảm biến đã đo nhiệt độ với sai số tương đối bằng 70%."},"explanation":"Độ thuộc biểu diễn mức độ phù hợp với một khái niệm mờ. Muốn suy ra xác suất hỏng, sai số đo hoặc công suất, phải có thêm thông tin về các đại lượng ấy.","source":"4, 8","stimulus":""},{"id":46,"exam":2,"calculation":false,"stem":"Cùng điều khiển một lò nung phi tuyến, nhóm A có chuyên gia giỏi diễn tả quy tắc nhưng ít mẫu đo, nhóm B có nhiều mẫu đo tốt nhưng chưa mô tả được quy tắc. Ghép hướng tiếp cận nào tận dụng trực tiếp thế mạnh của mỗi nhóm?","correct":"B","options":{"A":"A dùng mạng nơ-ron học từ mẫu, B dùng luật mờ do chuyên gia cung cấp.","B":"A dùng luật mờ, B dùng mạng nơ-ron học từ dữ liệu.","C":"A dùng lịch đóng van cố định, B dùng cùng một lịch cho mọi chế độ.","D":"A dùng phân loại không hướng dẫn, B dùng bộ định thời vòng hở."},"explanation":"Trường hợp A có nguồn tri thức ngôn ngữ để xây luật. Ở B, các ví dụ vào – ra là nguồn thông tin thuận lợi để mạng học quan hệ phi tuyến.","source":"4, 5, 9","stimulus":""},{"id":47,"exam":2,"calculation":false,"stem":"Khi chọn chế độ sản xuất, người thiết kế cần cân nhắc cả mức tiêu hao năng lượng và độ chính xác. Kiểu bài toán nào của OR phù hợp nhất?","correct":"C","options":{"A":"Phân loại mẫu không hướng dẫn.","B":"Ước lượng trạng thái từ phản hồi.","C":"Tối ưu đa mục tiêu.","D":"Suy luận bằng các nhãn ngôn ngữ."},"explanation":"Hai tiêu chí cùng chi phối lựa chọn và có thể đánh đổi với nhau. Tối ưu đa mục tiêu cho phép đánh giá phương án theo cả hai tiêu chí.","source":"2, 6","stimulus":""},{"id":48,"exam":2,"calculation":false,"stem":"Một hệ trải qua ba bước. (1) Rút quy luật từ dữ liệu các ca trước. (2) Tự phân lại việc giữa các trạm. (3) Chọn bộ tham số ít hao điện nhất. Thứ tự tính năng tương ứng là gì?","correct":"D","options":{"A":"Học tập → tối ưu hóa → tự tổ chức.","B":"Tự tổ chức → học tập → tối ưu hóa.","C":"Tối ưu hóa → tự tổ chức → học tập.","D":"Học tập → tự tổ chức → tối ưu hóa."},"explanation":"Rút quy luật từ kinh nghiệm là học. Phân lại nhiệm vụ là tổ chức hoạt động. So sánh các bộ tham số theo điện năng mới là bước tối ưu.","source":"7","stimulus":""},{"id":49,"exam":2,"calculation":false,"stem":"Một bộ điều khiển nơ-ron được cập nhật từ các cặp dữ liệu mới trong lúc dây chuyền đang chạy. Dấu hiệu nào cho thấy nó đang học trực tuyến?","correct":"C","options":{"A":"Tín hiệu cảm biến được hiển thị ngay nhưng tham số của mạng bị khóa.","B":"Mạng dùng bộ tham số cũ để tính lệnh cho mẫu đo vừa đến.","C":"Tham số của mạng được cập nhật từ mẫu mới ngay trong quá trình vận hành.","D":"Dữ liệu được ghi lại để một tháng sau mới huấn luyện lại khi dừng máy."},"explanation":"Tính lệnh với dữ liệu hiện tại chỉ là sử dụng mạng. Học trực tuyến đòi hỏi các mẫu mới thực sự làm thay đổi tham số của mạng trong khi hệ vận hành.","source":"5, 7","stimulus":""},{"id":50,"exam":2,"calculation":false,"stem":"Một bộ điều khiển chỉ phân loại nhiệt độ thành “đạt” hoặc “không đạt”. Thay đổi nào đưa cách biểu diễn này gần với logic mờ nhất?","correct":"D","options":{"A":"Tăng số lần kiểm tra nhưng vẫn chỉ mã hóa “đạt” bằng 1 hoặc 0.","B":"Đổi tên hai trạng thái thành “ấm” và “lạnh” nhưng giữ một ngưỡng cắt cứng.","C":"Thay cảm biến nhiệt độ bằng cảm biến mới có độ phân giải cao hơn.","D":"Cho phép nhiệt độ thuộc khái niệm “đạt” theo nhiều mức từ 0 đến 1."},"explanation":"Điểm khác biệt nằm ở giá trị chân lý hay độ thuộc có thể nhận các mức trung gian. Đổi tên nhãn hoặc đo chính xác hơn vẫn có thể dẫn tới phân loại nhị phân.","source":"4","stimulus":""},{"id":51,"exam":2,"calculation":false,"stem":"Đặc điểm chung nào khiến thuật toán di truyền và thuật toán bầy đàn cùng xuất hiện trong nhóm tối ưu hóa thông minh của chương?","correct":"B","options":{"A":"Cả hai cần chuyên gia viết trước luật “nếu … thì …” cho từng phương án.","B":"Cả hai dùng ý tưởng từ tự nhiên hoặc sinh học để tìm phương án tốt.","C":"Cả hai đều biểu diễn nhiệt độ bằng độ thuộc trong khoảng từ 0 đến 1.","D":"Cả hai học bằng cách lan truyền sai số qua các lớp nơ-ron."},"explanation":"Hai thuật toán mô phỏng những cơ chế tự nhiên khác nhau nhưng đều phục vụ tìm kiếm nghiệm. Luật mờ, lan truyền ngược và độ thuộc là dấu hiệu của các công cụ khác.","source":"6, 8","stimulus":""},{"id":52,"exam":2,"calculation":false,"stem":"Theo cách phân nhóm của Chương 1, ba tính năng chính của điều khiển thông minh là gì?","correct":"B","options":{"A":"Tự tổ chức, phản hồi và lượng tử hóa.","B":"Học tập, tự tổ chức và tối ưu hóa.","C":"Ghi dữ liệu, nhận dạng và phát lệnh.","D":"Học tập, lấy mẫu và tối ưu hóa."},"explanation":"Học tập giúp tích lũy kinh nghiệm, tự tổ chức giúp điều phối thông tin và hoạt động, còn tối ưu hóa giúp chọn tham số hoặc cấu trúc tốt theo tiêu chí.","source":"7, 11","stimulus":""},{"id":53,"exam":2,"calculation":false,"stem":"Mốc năm 1943 của McCulloch và Pitts gắn với đóng góp nào?","correct":"A","options":{"A":"Đặt nền tảng mô hình toán học cho nơ-ron nhân tạo.","B":"Đề xuất mạng hàm cơ sở xuyên tâm RBF.","C":"Đề xuất lý thuyết tập mờ cho các khái niệm ngôn ngữ.","D":"Xây dựng mô hình CMAC cho điều khiển chuyển động."},"explanation":"McCulloch và Pitts thuộc lịch sử mô hình hóa nơ-ron bằng toán học. Đây là mốc sớm hơn các mô hình mạng cụ thể như CMAC và RBF.","source":"5, 10","stimulus":""},{"id":54,"exam":2,"calculation":false,"stem":"Trong một hệ kết hợp người – máy, nhiệm vụ nào phù hợp nhất để giao cho máy khi vận hành robot?","correct":"A","options":{"A":"Đọc liên tục các tín hiệu khớp và tính lệnh bám quỹ đạo với tốc độ cao.","B":"Cân nhắc lại mục tiêu chiến lược khi người phụ trách chưa xác định ưu tiên.","C":"Hòa giải các yêu cầu sản xuất mâu thuẫn khi chưa có tiêu chí lựa chọn.","D":"Quyết định chính sách dài hạn khi các mục tiêu quản lý còn để ngỏ."},"explanation":"Tính lặp lại nhanh từ tín hiệu đo phù hợp với vai trò xử lý và điều khiển cấp thiết bị của máy. Những phương án còn lại cần xác lập mục tiêu hoặc ưu tiên ở cấp quản lý.","source":"3, 8, 9","stimulus":""},{"id":55,"exam":2,"calculation":false,"stem":"Cặp sự kiện nào phản ánh đúng việc điều khiển mờ được ứng dụng ở Nhật Bản vào cuối những năm 1980?","correct":"C","options":{"A":"1987 phổ biến trong thiết bị tiêu dùng, 1989 mới ứng dụng trên tàu điện ngầm Sendai.","B":"1987 thử nghiệm động cơ hơi nước, 1989 mới đề xuất lý thuyết tập mờ.","C":"1987 ứng dụng trên tàu điện ngầm Sendai, 1989 xuất hiện trong nhiều thiết bị tiêu dùng.","D":"1987 Fuji Electric đưa vào xử lý nước, 1989 thử nghiệm động cơ hơi nước."},"explanation":"Hai mốc cần ghép với lĩnh vực là Sendai năm 1987 và thiết bị tiêu dùng năm 1989. Chúng minh họa phạm vi ứng dụng ngày càng rộng.","source":"4, 10","stimulus":""},{"id":56,"exam":2,"calculation":false,"stem":"Trong một bể trộn, thay đổi lưu lượng cấp đồng thời làm đổi nhiệt độ và nồng độ. Khó khăn nào được minh họa trực tiếp?","correct":"A","options":{"A":"Tác động giữa các biến của quá trình có liên hệ với nhau.","B":"Các thiết bị đo của hai vòng đều mất tín hiệu phản hồi.","C":"Tất cả tham số của bể thay đổi ngẫu nhiên theo thời gian.","D":"Đối tượng phải được mô tả hoàn toàn bằng sự kiện rời rạc."},"explanation":"Một thao tác tác động lên hai đại lượng. Nếu thiết kế từng vòng như thể chúng độc lập, người thiết kế có thể bỏ sót ảnh hưởng chéo.","source":"1","stimulus":""},{"id":57,"exam":2,"calculation":false,"stem":"Trong một thiết kế, mạng nơ-ron dự đoán đáp ứng còn thuật toán bầy đàn chọn bộ tham số có đáp ứng dự đoán tốt nhất. Hai khối lần lượt làm gì?","correct":"C","options":{"A":"Tìm kiếm phương án điều khiển và xấp xỉ quan hệ của đối tượng.","B":"Cùng suy luận bằng luật do chuyên gia viết sẵn.","C":"Xấp xỉ quan hệ của đối tượng và tìm kiếm phương án điều khiển.","D":"Cùng phân loại tín hiệu đo theo mức độ thuộc."},"explanation":"Hãy xét đầu ra của từng khối. Khối nơ-ron trả về đáp ứng dự đoán, còn khối bầy đàn trả về bộ tham số được chọn theo tiêu chí.","source":"6, 8","stimulus":""},{"id":58,"exam":2,"calculation":false,"stem":"Một hệ tự đặt kế hoạch, giao việc xuống các tầng thực hiện, phân tích kết quả rồi điều chỉnh kế hoạch. Theo phân loại năm 1971, đây là dạng nào?","correct":"D","options":{"A":"Hệ do con người tự học và tự tổ chức trong khi thao tác.","B":"Hệ kết hợp người – máy, trong đó người duyệt từng quyết định.","C":"Hệ vòng hở thực hiện tuần tự các mốc thời gian đã định.","D":"Hệ điều khiển tự động nhiều lớp có khả năng giải quyết vấn đề."},"explanation":"Đề bài nêu cả phân tầng và chu trình lập kế hoạch, thực hiện, phân tích, phản hồi. Tổ hợp này đặc trưng cho dạng hệ tự động nhiều lớp được mô tả trong tài liệu.","source":"3","stimulus":""},{"id":59,"exam":2,"calculation":false,"stem":"Nhóm nào gồm ba phương pháp tối ưu hóa thông minh được liệt kê trong chương?","correct":"D","options":{"A":"Logic mờ, mạng Hopfield và quy hoạch tuyến tính.","B":"Di truyền, mạng RBF và tiến hóa vi phân.","C":"Lan truyền ngược, bầy đàn và suy luận chuyên gia.","D":"Di truyền, bầy đàn và tiến hóa vi phân."},"explanation":"Ba ví dụ trong mục tối ưu hóa thông minh là thuật toán di truyền, thuật toán bầy đàn và tiến hóa vi phân. BP, RBF và suy luận chuyên gia thuộc các nội dung khác của chương.","source":"6, 8","stimulus":""},{"id":60,"exam":2,"calculation":false,"stem":"Tại sao các phương pháp điều khiển ngày càng cần thêm khả năng suy luận và thích nghi?","correct":"D","options":{"A":"Mọi hệ thống số đều phải tự thay đổi cấu trúc sau từng lần lấy mẫu.","B":"Bộ điều khiển vòng kín không thể sử dụng trong một hệ có nhiều thiết bị.","C":"Các quá trình công nghiệp ngày càng có đặc tính giống hệt nhau.","D":"Đối tượng phức tạp hơn và nhiệm vụ điều khiển đòi hỏi xử lý nhiều tình huống hơn."},"explanation":"Khi cấu trúc, tham số hoặc môi trường khó biết trước, một cách tác động cố định có thể không đủ cho mọi chế độ. Đây là động lực phát triển được nêu trong chương.","source":"3","stimulus":""},{"id":61,"exam":2,"calculation":false,"stem":"Một mô hình tự hình thành các nhóm mẫu mà người dạy không gán trước tên lớp cho từng mẫu. Ví dụ lịch sử nào trong chương có cùng nguyên lý?","correct":"C","options":{"A":"Bộ luật điều khiển mờ của Mamdani.","B":"Quy hoạch tuyến tính cho phân bố nhiệm vụ.","C":"Mô hình tự tổ chức của Grossberg.","D":"Điều khiển tối ưu theo lịch định sẵn."},"explanation":"Dấu hiệu là phân loại mẫu không cần hướng dẫn bằng nhãn có sẵn. Tài liệu gắn mô hình tự tổ chức thực hiện chức năng này với Grossberg năm 1976.","source":"5","stimulus":""},{"id":62,"exam":2,"calculation":false,"stem":"Trong một hệ sản xuất, khối X suy ra nguyên nhân lỗi, khối Y chọn lịch ít trễ nhất, khối Z hiệu chỉnh tốc độ theo phản hồi. Thứ tự lĩnh vực nào tương ứng với X, Y, Z?","correct":"D","options":{"A":"OR → AI → AC.","B":"AC → OR → AI.","C":"AI → AC → OR.","D":"AI → OR → AC."},"explanation":"X suy luận từ bằng chứng nên gắn với AI. Y chọn lịch theo tiêu chí độ trễ nên gắn với OR. Z tác động theo phản hồi tốc độ nên gắn với AC.","source":"2","stimulus":""},{"id":63,"exam":2,"calculation":false,"stem":"Trong các ví dụ sau, ví dụ nào thuộc điều khiển quá trình công nghiệp theo nghĩa dùng trong chương?","correct":"A","options":{"A":"Điều chỉnh nhiệt độ và lưu lượng trong một công đoạn lọc dầu.","B":"Phân nhóm mẫu giọng nói trong kho dữ liệu âm thanh.","C":"Phân loại hình ảnh tĩnh theo hình dạng của chi tiết.","D":"Xếp thứ tự các hồ sơ theo thời gian nộp."},"explanation":"Điều khiển quá trình tác động lên các đại lượng vận hành của quá trình vật lý. Lọc dầu, luyện kim, hóa chất và dệt may là những lĩnh vực được nêu trong chương.","source":"1, 9","stimulus":""},{"id":64,"exam":2,"calculation":false,"stem":"Ba nhóm có ba nguồn thông tin: (I) luật kinh nghiệm rõ ràng để suy ra nguyên nhân, (II) nhiều cặp dữ liệu vào – ra, (III) nhận xét “hơi nóng”, “rất nóng” có ranh giới mềm. Ghép công cụ nào hợp lý nhất?","correct":"A","options":{"A":"I suy luận chuyên gia, II mạng nơ-ron, III tập mờ.","B":"I tập mờ, II suy luận chuyên gia, III mạng nơ-ron.","C":"I mạng nơ-ron, II tập mờ, III suy luận chuyên gia.","D":"I suy luận chuyên gia, II tập mờ, III mạng nơ-ron."},"explanation":"Luật và dữ kiện phù hợp với suy luận. Cặp vào – ra là dữ liệu học cho mạng. Ranh giới mềm giữa các mức ngôn ngữ được mô tả bằng tập mờ.","source":"8","stimulus":""},{"id":65,"exam":2,"calculation":false,"stem":"Theo cách phân chia trong Chương 1, điều khiển truyền thống gồm hai nhánh nào?","correct":"D","options":{"A":"Điều khiển cổ điển và điều khiển mờ.","B":"Điều khiển hiện đại và điều khiển nơ-ron.","C":"Điều khiển mờ và điều khiển nơ-ron.","D":"Điều khiển cổ điển và điều khiển hiện đại."},"explanation":"“Cổ điển” và “hiện đại” là hai nhánh được xếp chung vào điều khiển truyền thống. Mờ và nơ-ron là những phương pháp được giới thiệu trong điều khiển thông minh.","source":"1","stimulus":""},{"id":66,"exam":2,"calculation":false,"stem":"Một dây chuyền có nhiều trạm. Khi một trạm ngừng, các trạm còn lại tự trao đổi trạng thái và phân lại nhiệm vụ để tiếp tục sản xuất. Tính năng nào thể hiện rõ nhất?","correct":"B","options":{"A":"Nhận dạng mẫu.","B":"Tự tổ chức.","C":"Học có hướng dẫn.","D":"Ước lượng tham số."},"explanation":"Dấu hiệu chính là các bộ phận chủ động điều phối thông tin và thay đổi cách phân công. Đề bài chưa yêu cầu hệ học quan hệ từ các mẫu có nhãn.","source":"7","stimulus":""},{"id":67,"exam":2,"calculation":false,"stem":"Bộ nơ-ron vẫn duy trì chất lượng điều khiển khi tín hiệu đo có nhiễu trong phạm vi thử nghiệm. Kết quả này minh họa rõ nhất đặc điểm nào?","correct":"D","options":{"A":"Khả năng tái tạo chính xác mọi nhiễu tác động.","B":"Khả năng tự chọn mục tiêu sản xuất.","C":"Khả năng tự phân chia các mẫu thành lớp mới.","D":"Khả năng kháng nhiễu của bộ điều khiển."},"explanation":"Kết quả cho thấy chất lượng ít bị suy giảm trước nhiễu đã thử. Nó không cho biết hệ đã tự phân lớp hay có thể tái tạo mọi nhiễu có thể xuất hiện.","source":"5","stimulus":""},{"id":68,"exam":2,"calculation":false,"stem":"Đối tượng nào gắn với bộ điều khiển mờ của E. H. Mamdani năm 1974 trong bản tóm tắt?","correct":"A","options":{"A":"Động cơ hơi nước.","B":"Dây chuyền xử lý nước.","C":"Khớp tay máy dùng CMAC.","D":"Tàu điện ngầm Sendai."},"explanation":"Mốc Mamdani gắn với động cơ hơi nước. Xử lý nước gắn với Fuji Electric năm 1983, còn tàu điện ngầm Sendai gắn với năm 1987.","source":"4, 10","stimulus":""},{"id":69,"exam":2,"calculation":false,"stem":"Ví dụ năm 1966 trong bản tóm tắt minh họa việc đưa AI vào bài toán nào?","correct":"B","options":{"A":"Điều khiển chuyển động tàu điện ngầm Sendai.","B":"Thiết kế hệ thống điều khiển tàu vũ trụ.","C":"Phân loại mẫu bằng mô hình tự tổ chức.","D":"Điều khiển động cơ hơi nước bằng luật mờ."},"explanation":"Mốc 1966 thuộc tiến trình kết hợp AI với thiết kế điều khiển trong lĩnh vực vũ trụ. Động cơ hơi nước và tàu Sendai là các mốc ứng dụng điều khiển mờ.","source":"3, 10","stimulus":""},{"id":70,"exam":2,"calculation":false,"stem":"Trong CIMS, tại sao thường kết hợp mô hình rời rạc với mô hình thời gian liên tục?","correct":"A","options":{"A":"Việc giao nhiệm vụ diễn ra theo sự kiện, còn chuyển động của thiết bị biến đổi theo thời gian.","B":"Vì mọi công việc chỉ thay đổi khi một cảm biến phát xung.","C":"Vì vị trí, tốc độ và lịch giao việc đều chỉ có hai giá trị có thể có.","D":"Vì bộ lập kế hoạch và bộ điều khiển chuyển động phải cùng dùng một chu kỳ."},"explanation":"Chọn máy cho một đơn hàng là quyết định theo sự kiện. Sau khi nhận việc, trục máy vẫn phải bám vị trí và tốc độ suốt quá trình chuyển động.","source":"8, 9","stimulus":""},{"id":71,"exam":2,"calculation":false,"stem":"Một mạng nơ-ron học rất tốt dữ liệu ở tải thấp. Trước khi dùng cho robot mang tải nặng hơn mọi mẫu đã học, nhận định nào có cơ sở nhất?","correct":"C","options":{"A":"Nếu có cùng quỹ đạo đặt thì tải mới không ảnh hưởng đến chất lượng dự đoán.","B":"Có thể lấy sai số học ở tải thấp làm giới hạn chắc chắn cho sai số ở tải cao.","C":"Cần kiểm tra khả năng xấp xỉ ở tải mới vì dữ liệu đã học chỉ bao phủ vùng tải thấp.","D":"Chỉ cần giữ cùng số khớp thì quan hệ giữa lệnh và chuyển động sẽ như cũ."},"explanation":"Khả năng xấp xỉ là ưu điểm của mạng, nhưng quan hệ giữa lệnh và chuyển động có thể thay đổi theo tải. Kết quả trong vùng đã học chưa xác định chất lượng ở vùng tải nặng.","source":"1, 5","stimulus":""},{"id":72,"exam":2,"calculation":false,"stem":"Một lò ở gần ranh giới giữa “ấm” và “nóng”. Trong một mô hình mờ, nhận định nào có thể đúng với cùng một số đo nhiệt độ?","correct":"C","options":{"A":"Hai nhãn phải có độ thuộc bằng nhau trên toàn bộ dải nhiệt.","B":"Số đo phải thuộc trọn vẹn đúng một nhãn.","C":"Số đo có thể có độ thuộc khác 0 đối với cả hai nhãn.","D":"Độ thuộc của mỗi nhãn phải bằng xác suất cảm biến đo sai."},"explanation":"Các khái niệm ngôn ngữ có thể chồng lấn. Việc một số đo phù hợp với cả hai nhãn ở các mức khác nhau cho phép mô tả vùng chuyển tiếp giữa “ấm” và “nóng”.","source":"4, 8","stimulus":""},{"id":73,"exam":2,"calculation":false,"stem":"Một hệ gom báo cáo từ nhiều phân xưởng rồi tự quyết định trạm nào tiếp nhận đơn hàng khi có sự cố. Chi tiết nào phân biệt tự tổ chức với việc chỉ thu thập dữ liệu?","correct":"B","options":{"A":"Dữ liệu mang mã riêng của từng phân xưởng.","B":"Hệ tự điều phối lại nhiệm vụ dựa vào thông tin phân tán.","C":"Các báo cáo được gửi đến trung tâm mỗi giây.","D":"Nhật ký ghi rõ trạm nào đã phát cảnh báo."},"explanation":"Truyền và ghi báo cáo chỉ đưa thông tin về hệ. Tính tự tổ chức thể hiện khi chính hệ sử dụng thông tin đó để sắp xếp lại hoạt động của các trạm.","source":"7","stimulus":""},{"id":74,"exam":2,"calculation":false,"stem":"Bộ điều khiển dùng phản hồi trạng thái để ổn định động cơ. Chỉ từ chi tiết đó, có thể xác định chắc chắn vai trò nào?","correct":"A","options":{"A":"AC tham gia thông qua cơ chế phản hồi.","B":"OR đã tìm được phương án ít tốn điện nhất.","C":"Bộ điều khiển đang tự tổ chức lại cấu trúc.","D":"AI đã học được mô hình động cơ từ dữ liệu."},"explanation":"Phản hồi trạng thái là một dấu hiệu của AC. Muốn kết luận hệ đang học, tối ưu hoặc tự tổ chức, cần biết nó đã thực hiện thao tác tương ứng.","source":"2","stimulus":""},{"id":75,"exam":2,"calculation":false,"stem":"Một kỹ sư đã biết một phần cấu trúc của đối tượng nhưng chưa biết rõ các tham số thay đổi theo thời gian. Theo chương, nhận xét nào phù hợp?","correct":"C","options":{"A":"Phải nhận dạng chính xác mọi tham số trước khi xét phương pháp thông minh.","B":"Chỉ được áp dụng điều khiển vòng hở vì tham số còn chưa chắc chắn.","C":"Có thể khai thác phần mô hình đã biết cùng dữ liệu hoặc kinh nghiệm điều khiển.","D":"Phải loại bỏ toàn bộ tri thức về đối tượng nếu dùng phương pháp thông minh."},"explanation":"Điều khiển thông minh phù hợp cả khi chỉ biết một phần cấu trúc hay tham số. Phần tri thức sẵn có vẫn có thể hỗ trợ quyết định điều khiển.","source":"1","stimulus":""}],"contexts":{}};
+const LETTERS = ["A", "B", "C", "D"];
+const examSets = [1, 2].map(number => DATA.questions.filter(q => q.exam === number));
+const PAGE_SIZE = 10;
+const STORAGE_KEY = "on-tap-dieu-khien-thong-minh-chuong-1:ly-thuyet-75-v1";
+const byId = id => document.getElementById(id);
+const tabs = byId("exam-tabs");
+const stage = byId("stage");
+const palette = byId("question-palette");
+const dialog = byId("confirmation");
+let storageAvailable = true;
+let pendingAction = null;
+
+function newAttempt() {
+  return { index: 0, answers: {}, checked: {}, submitted: false, showScore: false };
+}
+
+function getQuestions(exam) {
+  return examSets[exam];
+}
+
+function loadProgress() {
+  const fresh = { exam: 0, attempts: Array.from({ length: examSets.length }, newAttempt) };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || !Array.isArray(saved.attempts)) return fresh;
+    if (Number.isInteger(saved.exam) && saved.exam >= 0 && saved.exam < fresh.attempts.length) fresh.exam = saved.exam;
+    fresh.attempts.forEach((attempt, exam) => {
+      const previous = saved.attempts[exam];
+      if (!previous) return;
+      if (Number.isInteger(previous.index) && previous.index >= 0 && previous.index < getQuestions(exam).length) {
+        attempt.index = previous.index;
+      }
+      attempt.submitted = previous.submitted === true;
+      attempt.showScore = attempt.submitted && previous.showScore === true;
+      for (const question of getQuestions(exam)) {
+        const answer = previous.answers?.[question.id];
+        if (LETTERS.includes(answer)) {
+          attempt.answers[question.id] = answer;
+          if (previous.checked?.[question.id] === true) attempt.checked[question.id] = true;
+        }
+      }
+    });
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) storageAvailable = false;
+  }
+  return fresh;
+}
+
+const state = loadProgress();
+const active = () => state.attempts[state.exam];
+const questions = () => getQuestions(state.exam);
+const current = () => questions()[active().index];
+const shortNumber = n => String(n).padStart(2, "0");
+
+function saveProgress() {
+  if (storageAvailable) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      storageAvailable = false;
+    }
+  }
+  byId("storage-status").textContent = storageAvailable
+    ? "Tiến độ lưu trên thiết bị này"
+    : "Tiến độ chỉ lưu trong phiên này";
+}
+
+function outcome(question, attempt) {
+  const selected = attempt.answers[question.id];
+  if (!selected) return "blank";
+  if (!attempt.submitted && !attempt.checked[question.id]) return "selected";
+  return selected === question.correct ? "correct" : "wrong";
+}
+
+function totals(attempt, exam) {
+  const counts = { blank: 0, selected: 0, correct: 0, wrong: 0 };
+  for (const question of getQuestions(exam)) counts[outcome(question, attempt)]++;
+  return counts;
+}
+
+function renderTabs() {
+  tabs.innerHTML = state.attempts.map((attempt, exam) => {
+    const count = totals(attempt, exam);
+    const size = getQuestions(exam).length;
+    const status = attempt.submitted ? count.correct + "/" + size + " đúng" : (size - count.blank) + "/" + size + " đã chọn";
+    return `<button type="button" class="exam-tab" data-exam="${exam}" aria-pressed="${exam === state.exam}">
+      <span><strong>Đề ${exam + 1}</strong><small>${size} câu lý thuyết</small></span>
+      <span class="tab-count">${status}</span>
+    </button>`;
+  }).join("");
+}
+
+const statusText = { blank: "chưa chọn", selected: "đã chọn", correct: "đúng", wrong: "sai" };
+
+function questionButton(question, attempt, activeId) {
+  const result = outcome(question, attempt);
+  return `<button type="button" class="cell ${result}" data-question="${question.id}"${question.id === activeId ? ' aria-current="true"' : ''}
+    aria-label="Câu ${shortNumber(question.id)}, ${statusText[result]}">${shortNumber(question.id)}</button>`;
+}
+
+function renderPalette() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const amount = attempt.submitted ? count.correct : questions().length - count.blank;
+  const label = attempt.submitted ? "Trả lời đúng" : "Đã chọn đáp án";
+  const legend = attempt.submitted
+    ? [["correct", "Đúng"], ["wrong", "Sai"], ["blank", "Bỏ trống"]]
+    : [["blank", "Chưa chọn"], ["selected", "Đã chọn"], ["correct", "Đúng"], ["wrong", "Sai"]];
+  palette.innerHTML = `<h2>Câu hỏi · Đề ${state.exam + 1}</h2>
+    <div class="progress-caption"><span>${label}</span><strong>${amount} / ${questions().length}</strong></div>
+    <progress value="${amount}" max="${questions().length}" aria-label="${label}"></progress>
+    <nav class="grid" aria-label="Chuyển đến câu hỏi">${questions().map(q => questionButton(q, attempt, attempt.showScore ? null : current().id)).join("")}</nav>
+    <div class="legend">${legend.map(([kind, label]) => `<span><i class="swatch ${kind}" aria-hidden="true"></i>${label}</span>`).join("")}</div>
+    <div class="side-actions">
+      <button type="button" class="action primary" data-action="${attempt.submitted ? "score" : "submit"}"${attempt.showScore ? " disabled" : ""}>
+        ${attempt.submitted ? "Xem kết quả" : "Nộp bài"}
+      </button>
+      <button type="button" class="text-action" data-action="reset"${!attempt.submitted && !Object.keys(attempt.answers).length ? " disabled" : ""}>Làm lại đề</button>
+    </div>`;
+}
+
+function contextBlock(question) {
+  const cue = DATA.contexts[question.context];
+  if (!cue) return "";
+  const rows = cue.table;
+  const table = rows ? `<div class="table-scroll"><table class="cue-table" aria-label="Bảng dữ kiện chung">
+    <thead><tr>${rows[0].map(cell => `<th scope="col">${cell}</th>`).join("")}</tr></thead>
+    <tbody>${rows.slice(1).map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>` : "";
+  return `<section class="context"><h3>${cue.title}</h3><p>${cue.description}</p>${table}</section>`;
+}
+
+function answerOption(question, letter, selected, locked) {
+  const right = locked && letter === question.correct;
+  const wrong = locked && letter !== question.correct && letter === selected;
+  const css = right ? "is-correct" : wrong ? "is-wrong" : letter === selected ? "is-selected" : "";
+  const label = right ? "Đáp án đúng" : wrong ? "Bạn chọn" : "";
+  return `<label class="choice ${css}${locked ? " is-disabled" : ""}">
+    <input type="radio" name="answer-${question.id}" value="${letter}"${letter === selected ? " checked" : ""}${locked ? " disabled" : ""}>
+    <span class="letter">${letter}</span>
+    <span>${question.options[letter]}</span>
+    ${label ? `<span class="choice-tag">${label}</span>` : ""}
+  </label>`;
+}
+
+function questionMarkup(q) {
+  const attempt = active();
+  const selected = attempt.answers[q.id];
+  const locked = attempt.submitted || attempt.checked[q.id] === true;
+  const result = outcome(q, attempt);
+  const index = q.id - questions()[0].id;
+  const cue = DATA.contexts[q.context];
+  const showContext = cue && (index % PAGE_SIZE === 0 || q.id === cue.start);
+  const feedbackHeading = result === "correct" ? `Đúng · Đáp án ${q.correct}`
+    : result === "wrong" ? `Bạn chọn ${selected} · Đáp án ${q.correct}`
+      : `Câu bỏ trống · Đáp án ${q.correct}`;
+  return `<article class="question-block" id="question-${q.id}" data-question-id="${q.id}">
+    <div class="question-top">
+      <div class="question-meta"><span class="question-index">Câu ${shortNumber(q.id)} · ${index + 1}/${questions().length}</span>
+        <span class="type-label">Lý thuyết</span></div>
+      <a href="#question-palette" class="jump-link">Danh sách câu ↓</a>
+    </div>
+    ${showContext ? contextBlock(q) : ""}
+    <h2 class="stem" id="question-stem-${q.id}" tabindex="-1">${q.stem}</h2>
+    ${q.stimulus}
+    <div class="options" role="radiogroup" aria-labelledby="question-stem-${q.id}">
+      ${LETTERS.map(letter => answerOption(q, letter, selected, locked)).join("")}
+    </div>
+    ${locked ? `<section class="feedback ${result}" id="answer-feedback-${q.id}" tabindex="-1">
+      <p class="feedback-title">${feedbackHeading}</p><div class="solution">${q.explanation}<small class="question-ref">Đối chiếu bản tóm tắt · mục ${q.source}</small></div></section>`
+      : `<div class="question-check">
+        <button type="button" class="action primary" data-action="check"${selected ? "" : " disabled"}>Kiểm tra đáp án</button>
+      </div>`}
+  </article>`;
+}
+
+function renderQuestion() {
+  const attempt = active();
+  const start = Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, questions().length);
+  const lastPage = end === questions().length;
+  const nextAction = lastPage ? (attempt.submitted ? "score" : "submit") : "next";
+  const nextLabel = lastPage ? (attempt.submitted ? "Xem kết quả" : "Nộp bài") : "Câu tiếp theo →";
+  stage.innerHTML = questions().slice(start, end).map(questionMarkup).join("") + `
+    <div class="actions group-navigation">
+      <button type="button" class="action" data-action="prev"${start === 0 ? " disabled" : ""}>← Câu trước</button>
+      <div class="actions-right">
+        <button type="button" class="action primary" data-action="${nextAction}">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+function renderScore() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const reviewSets = [["wrong", "Xem câu sai"], ["blank", "Xem câu bỏ trống"]];
+  stage.innerHTML = `<p class="question-index">Đề ${state.exam + 1} · Đã nộp bài</p>
+    <h2 class="score-title" id="score-title" tabindex="-1">Kết quả ôn tập</h2>
+    <div class="score-cards">
+      <div class="score-card correct"><strong>${count.correct} / ${questions().length}</strong>Câu đúng</div>
+      <div class="score-card wrong"><strong>${count.wrong}</strong>Câu sai</div>
+      <div class="score-card"><strong>${count.blank}</strong>Bỏ trống</div>
+    </div>
+    <button type="button" class="action primary" data-question="${questions()[0].id}">Xem lại từ câu đầu</button>
+    ${reviewSets.filter(([kind]) => count[kind]).map(([kind, title]) => `<section class="score-review">
+      <h3>${title}</h3><div class="score-nav">${questions().filter(q => outcome(q, attempt) === kind)
+        .map(q => questionButton(q, attempt, null)).join("")}</div>
+    </section>`).join("")}`;
+}
+
+function repaint(moveFocus = false) {
+  saveProgress();
+  renderTabs();
+  renderPalette();
+  if (active().showScore) renderScore();
+  else renderQuestion();
+  if (moveFocus) {
+    const target = active().showScore ? stage : byId("question-" + current().id);
+    byId(active().showScore ? "score-title" : "question-stem-" + current().id).focus({ preventScroll: true });
+    window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 14);
+  }
+}
+
+function goTo(index) {
+  const attempt = active();
+  attempt.index = Math.min(questions().length - 1, Math.max(0, index));
+  attempt.showScore = false;
+  repaint(true);
+}
+
+function ask(title, description, button, action) {
+  pendingAction = action;
+  byId("confirmation-title").textContent = title;
+  byId("confirmation-text").textContent = description;
+  byId("confirm-action").textContent = button;
+  dialog.returnValue = "cancel";
+  dialog.showModal();
+}
+
+function handleAction(action, questionId) {
+  const attempt = active();
+  switch (action) {
+    case "prev": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE - PAGE_SIZE); break;
+    case "next": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE + PAGE_SIZE); break;
+    case "check": {
+      const q = questions().find(question => question.id === questionId);
+      if (!q || attempt.submitted || attempt.checked[q.id] || !attempt.answers[q.id]) break;
+      attempt.index = q.id - questions()[0].id;
+      attempt.checked[q.id] = true;
+      byId("question-" + q.id).outerHTML = questionMarkup(q);
+      saveProgress();
+      renderTabs();
+      renderPalette();
+      byId("answer-feedback-" + q.id).focus({ preventScroll: true });
+      break;
+    }
+    case "score":
+      attempt.showScore = true;
+      repaint(true);
+      break;
+    case "submit": {
+      const missing = totals(attempt, state.exam).blank;
+      const submit = () => {
+        attempt.submitted = true;
+        attempt.showScore = true;
+        repaint(true);
+      };
+      if (missing) ask("Nộp bài có câu bỏ trống?", `Bạn còn ${missing} câu chưa chọn đáp án. Nộp bài để xem điểm và lời giải.`, "Nộp bài", submit);
+      else submit();
+      break;
+    }
+    case "reset":
+      ask("Làm lại đề " + (state.exam + 1) + "?", "Các đáp án và kết quả của đề này sẽ được xóa.", "Làm lại", () => {
+        state.attempts[state.exam] = newAttempt();
+        repaint(true);
+      });
+      break;
+  }
+}
+
+dialog.addEventListener("close", () => {
+  const action = pendingAction;
+  pendingAction = null;
+  if (dialog.returnValue === "confirm" && action) action();
+});
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.dataset.exam !== undefined) {
+    const exam = Number(button.dataset.exam);
+    if (exam !== state.exam) {
+      state.exam = exam;
+      repaint(true);
+    }
+  } else if (button.dataset.question !== undefined) {
+    goTo(Number(button.dataset.question) - questions()[0].id);
+  } else if (button.dataset.action) {
+    handleAction(button.dataset.action, Number(button.closest(".question-block")?.dataset.questionId));
+  }
+});
+
+stage.addEventListener("change", event => {
+  if (!event.target.matches('input[type="radio"]')) return;
+  const block = event.target.closest(".question-block");
+  if (!block) return;
+  const attempt = active();
+  const q = questions().find(question => question.id === Number(block.dataset.questionId));
+  if (!q || attempt.submitted || attempt.checked[q.id]) return;
+  attempt.index = q.id - questions()[0].id;
+  attempt.answers[q.id] = event.target.value;
+  for (const option of block.querySelectorAll(".choice")) {
+    option.classList.toggle("is-selected", option.contains(event.target));
+  }
+  block.querySelector('[data-action="check"]').disabled = false;
+  saveProgress();
+  renderTabs();
+  renderPalette();
+});
+
+let scrollPending = false;
+window.addEventListener("scroll", () => {
+  if (scrollPending || active().showScore) return;
+  scrollPending = true;
+  requestAnimationFrame(() => {
+    scrollPending = false;
+    const blocks = Array.from(stage.querySelectorAll(".question-block"));
+    if (!blocks.length) return;
+    let visible = blocks[0];
+    for (const block of blocks) {
+      if (block.getBoundingClientRect().top > Math.min(180, window.innerHeight / 4)) break;
+      visible = block;
+    }
+    const index = Number(visible.dataset.questionId) - questions()[0].id;
+    if (index !== active().index) {
+      active().index = index;
+      saveProgress();
+      renderPalette();
+    }
+  });
+}, { passive: true });
+
+repaint();
+</script>
+</body>
+</html>

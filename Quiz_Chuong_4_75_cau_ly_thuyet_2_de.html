@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Quiz lý thuyết Chương 4 · Điều khiển mờ · 2 đề</title>
+<style>
+:root {
+  --paper: #f5f3eb;
+  --card: #fffcf6;
+  --white: #fffefa;
+  --dark: #122c24;
+  --pine: #17513f;
+  --muted: #4e6258;
+  --line: #d9dfd5;
+  --pale: #e4f2ea;
+  --right: #15533b;
+  --wrong: #862e27;
+  --wrong-bg: #f9e9e5;
+  --marked: #f8edcb;
+  --marked-text: #60491c;
+  --focus: #1765a0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--dark); background: var(--paper); line-height: 1.55; }
+button, input { font: inherit; }
+button { color: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .55; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+.header { background: var(--dark); color: #fcf9eb; }
+.header-top { display: flex; align-items: center; justify-content: space-between; padding: 17px 0; gap: 12px; border-bottom: 1px solid #40594d; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 650; font-size: .89rem; }
+.brand-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; color: var(--dark); background: #d8e8bc; font-weight: 850; }
+.save-status { font-size: .8rem; color: #d4e2d5; display: flex; align-items: center; gap: 8px; text-align: right; }
+.save-status::before { content: ""; flex: 0 0 6px; height: 6px; border-radius: 100%; background: #b9d49d; }
+.hero { padding: 30px 0 28px; }
+.chapter { margin: 0 0 4px; color: #d8e8bc; font-weight: 700; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; }
+h1, .score-title { font-family: "Georgia", "DejaVu Serif", serif; font-weight: 600; }
+h1 { color: #fffdf4; margin: 0; font-size: clamp(2rem, 4.1vw, 3.28rem); letter-spacing: -.035em; line-height: 1.15; }
+.exams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 580px; gap: 9px; padding: 0 0 22px; }
+.exam-tab { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border-radius: 11px; border: 1px solid #63786a; background: transparent; color: #f1f5e8; padding: 10px 13px; }
+.exam-tab:hover { background: #254437; }
+.exam-tab[aria-pressed="true"] { background: #e3edcd; color: var(--dark); border-color: #e3edcd; }
+.exam-tab:focus-visible { outline-color: #d8e8bc; }
+.exam-tab strong { display: block; font-size: .96rem; }
+.exam-tab small { display: block; font-size: .75rem; }
+.tab-count { white-space: nowrap; font-size: .74rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 314px; align-items: start; gap: 20px; margin-block: 24px; }
+.panel { border: 1px solid var(--line); border-radius: 17px; background: var(--card); }
+.main-panel { min-width: 0; padding: 26px; }
+.sidebar { min-width: 0; padding: 19px; position: sticky; top: 15px; }
+.question-top { display: flex; justify-content: space-between; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 15px; }
+.question-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.question-index { font-size: .84rem; font-weight: 780; color: var(--pine); }
+.type-label { border-radius: 20px; background: #e9efe6; color: var(--pine); padding: 3px 9px; font-size: .74rem; font-weight: 725; }
+.type-label.calc { color: var(--marked-text); background: var(--marked); }
+.stem { font-size: clamp(1.13rem, 2vw, 1.42rem); line-height: 1.44; margin: 0 0 17px; font-weight: 720; letter-spacing: -.018em; scroll-margin-top: 15px; overflow-wrap: anywhere; }
+.stem:focus, .score-title:focus, .feedback:focus { outline: none; }
+.context { background: #f0f3eb; border: 1px solid #d6ded2; border-left: 4px solid #608568; border-radius: 10px; padding: 12px 14px; margin-bottom: 17px; color: #263c30; font-size: .92rem; }
+.context h3 { font-size: .85rem; font-weight: 800; color: var(--pine); margin: 0 0 4px; }
+.context p { margin: 0; }
+.table-scroll { overflow-x: auto; }
+.cue-table { min-width: min(100%, 345px); margin: 10px 0 1px; border-collapse: collapse; font-size: .86rem; }
+.cue-table th, .cue-table td { padding: 4px 9px; border: 1px solid #c7d6cc; text-align: center; }
+.cue-table th { background: #e1eade; }
+.cue-table td { background: var(--white); }
+.options { display: grid; gap: 8px; }
+.choice { position: relative; display: flex; align-items: baseline; gap: 11px; border-radius: 10px; border: 1px solid #d3ddd2; background: var(--white); padding: 9px 12px; min-height: 47px; overflow-wrap: anywhere; cursor: pointer; }
+.choice:hover { border-color: #688673; }
+.choice:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.letter { flex: 0 0 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 7px; color: var(--pine); background: #e9efe7; font-weight: 800; font-size: .83rem; }
+.choice.is-selected { border-color: #377658; box-shadow: inset 0 0 0 1px #377658; background: #f2f8ef; }
+.choice.is-selected .letter, .choice.is-correct .letter { background: var(--pine); color: #fff; }
+.choice.is-correct { border-color: #719f80; background: var(--pale); }
+.choice.is-wrong { border-color: #b7766b; background: var(--wrong-bg); }
+.choice.is-wrong .letter { background: var(--wrong); color: #fff; }
+.choice.is-disabled { cursor: default; }
+.choice.is-disabled:not(.is-selected, .is-correct, .is-wrong):hover { border-color: #d3ddd2; }
+.choice.is-disabled input { pointer-events: none; }
+.choice-tag { font-size: .73rem; font-weight: 750; flex-shrink: 0; margin-left: auto; align-self: center; color: var(--right); }
+.is-wrong .choice-tag { color: var(--wrong); }
+.feedback { margin-top: 16px; padding: 12px 15px; border-radius: 10px; background: var(--pale); color: #1d4835; }
+.feedback.wrong { background: var(--wrong-bg); color: var(--wrong); }
+.feedback.blank { background: #f0f0e9; color: var(--dark); }
+.feedback .feedback-title { font-weight: 800; margin: 0 0 4px; }
+.feedback p { margin: 0; }
+.solution-steps { margin: .45rem 0 0; padding-left: 1.55rem; }
+.solution-steps li + li { margin-top: .4rem; }
+.solution-steps li::marker { font-weight: 700; }
+.question-block + .question-block { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 26px; }
+.question-check { display: flex; justify-content: flex-end; margin-top: 16px; }
+.group-navigation { border-top: 1px solid var(--line); padding-top: 20px; }
+.actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.actions-right { display: flex; flex-wrap: wrap; margin-left: auto; gap: 8px; }
+.action { border: 1px solid #bacabd; border-radius: 9px; min-height: 43px; padding: 8px 13px; font-size: .86rem; font-weight: 740; background: transparent; color: var(--pine); }
+.action:not(:disabled):hover { background: #e8f0e8; }
+.action.primary { background: var(--pine); border-color: var(--pine); color: #fffefa; }
+.action.primary:not(:disabled):hover { background: #0d3c2b; }
+.action.small { padding: 5px 10px; min-height: 34px; }
+.jump-link { display: none; font-size: .82rem; color: var(--pine); font-weight: 720; }
+.sidebar h2 { font-size: 1.02rem; margin: 0 0 8px; }
+.progress-caption { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: var(--muted); font-size: .82rem; }
+.progress-caption strong { color: var(--pine); font-size: .88rem; font-variant-numeric: tabular-nums; }
+progress { width: 100%; height: 7px; display: block; margin-block: 5px 15px; border: 0; border-radius: 9px; background: #e4e9df; color: var(--pine); overflow: hidden; }
+progress::-webkit-progress-bar { background: #e4e9df; border-radius: 9px; }
+progress::-webkit-progress-value { background: var(--pine); border-radius: 9px; }
+progress::-moz-progress-bar { background: var(--pine); border-radius: 9px; }
+.grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.cell { display: grid; place-content: center; min-height: 30px; padding: 0; border-radius: 6px; background: var(--white); border: 1px solid #d0d9cf; color: #344e40; font-size: .73rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.cell:hover { border-color: var(--pine); }
+.cell[aria-current="true"] { outline: 2px solid var(--pine); outline-offset: 1px; }
+.cell[aria-current="true"]:focus-visible { outline: 3px solid var(--focus); }
+.cell.selected, .swatch.selected { color: var(--marked-text); background: var(--marked); border-color: #d7bb7a; }
+.cell.correct, .swatch.correct { color: var(--right); background: var(--pale); border-color: #93b7a0; }
+.cell.wrong, .swatch.wrong { color: var(--wrong); background: var(--wrong-bg); border-color: #d7a59c; }
+.legend { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 4px; margin: 13px 0 15px; font-size: .74rem; color: var(--muted); }
+.legend span { display: flex; gap: 4px; align-items: center; }
+.swatch { width: 10px; height: 10px; background: var(--white); border: 1px solid #d0d9cf; border-radius: 3px; }
+.side-actions { display: grid; gap: 7px; }
+.side-actions .action { padding-inline: 5px; width: 100%; }
+.text-action { background: none; border: none; color: var(--muted); padding: 6px 5px; font-size: .81rem; min-height: 35px; }
+.text-action:hover { color: var(--dark); text-decoration: underline; }
+.score-title { font-size: 2rem; line-height: 1.2; margin: 4px 0 15px; }
+.score-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.score-card { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; color: var(--muted); font-size: .83rem; }
+.score-card strong { display: block; font-size: clamp(1.35rem, 3vw, 1.8rem); font-variant-numeric: tabular-nums; color: var(--pine); }
+.score-card.correct { background: var(--pale); }
+.score-card.wrong { background: var(--wrong-bg); }
+.score-card.wrong strong { color: var(--wrong); }
+.score-review { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+.score-review h3 { font-size: .91rem; margin: 0 0 7px; }
+.score-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.score-nav .cell { width: 33px; min-height: 33px; }
+.foot { color: var(--muted); font-size: .79rem; border-top: 1px solid #d6dfd5; padding: 12px 0 24px; }
+dialog { border: 1px solid var(--line); border-radius: 15px; padding: 21px; max-width: min(410px, calc(100% - 32px)); background: var(--card); color: var(--dark); box-shadow: 0 18px 72px #182a2660; }
+dialog::backdrop { background: #10261f9e; }
+dialog h2 { margin: 0 0 8px; font-size: 1.22rem; }
+dialog p { margin: 0 0 15px; }
+dialog form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+sub, sup { line-height: 0; }
+@media (max-width: 860px) {
+  .wrap { width: calc(100% - 32px); }
+  .layout { grid-template-columns: minmax(0, 1fr) 265px; gap: 13px; }
+  .sidebar { padding: 14px; }
+  .main-panel { padding: 20px; }
+  .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+}
+@media (max-width: 660px) {
+  .wrap { width: calc(100% - 24px); }
+  .layout { grid-template-columns: 1fr; margin-block: 12px 18px; }
+  .sidebar { position: static; }
+  .main-panel { padding: 15px; }
+  .hero { padding: 24px 0 20px; }
+  .header-top { padding-block: 11px; }
+  .exams { padding-bottom: 14px; }
+  .exam-tab { padding: 8px; flex-wrap: wrap; column-gap: 5px; row-gap: 2px; }
+  .tab-count { font-size: .69rem; }
+  .exam-tab { align-content: start; }
+  .jump-link { display: inline; }
+  .choice-tag { display: none; }
+  .cell { min-height: 33px; }
+}
+@media (max-width: 410px) {
+  .exams { gap: 5px; }
+  .exam-tab { padding: 7px 6px; }
+  .grid .cell { font-size: .69rem; }
+  .actions .action { padding: 7px 8px; font-size: .8rem; }
+  .actions-right { gap: 5px; }
+}
+.question-ref{display:block;margin-top:8px;font-size:.78rem;color:#456351}.quiz-table{margin:0 0 14px}.quiz-table caption{text-align:left;padding:4px 0 7px;font-weight:600}</style>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <div class="header-top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> Ôn tập trắc nghiệm</div>
+      <span class="save-status" id="storage-status">Tiến độ lưu trên thiết bị này</span>
+    </div>
+    <div class="hero">
+      <p class="chapter">Chương 4 · Ôn lý thuyết</p>
+      <h1>Điều khiển mờ</h1>
+    </div>
+    <nav class="exams" id="exam-tabs" aria-label="Chọn đề"></nav>
+  </div>
+</header>
+<main class="wrap layout" id="workspace">
+  <section class="panel main-panel" id="stage" aria-label="Khu vực làm bài"></section>
+  <aside class="panel sidebar" id="question-palette" aria-label="Điều hướng câu hỏi"></aside>
+</main>
+<footer class="wrap foot">Nguồn ôn tập · Giáo trình Chương 4 – Điều khiển mờ, trang 43–94.</footer>
+<noscript><p class="wrap">Bạn cần bật JavaScript trong trình duyệt để làm quiz.</p></noscript>
+<dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-text">
+  <h2 id="confirmation-title"></h2>
+  <p id="confirmation-text"></p>
+  <form method="dialog">
+    <button type="submit" class="action" value="cancel" autofocus>Quay lại</button>
+    <button type="submit" class="action primary" id="confirm-action" value="confirm"></button>
+  </form>
+</dialog>
+<script>
+"use strict";
+
+const DATA = {"questions":[{"id":1,"exam":1,"calculation":false,"stem":"Một quá trình khó mô tả bằng phương trình chính xác, nhưng người vận hành biết khi nào nên tăng hoặc giảm tác động. Điều khiển mờ khai thác trực tiếp nguồn thông tin nào?","options":{"A":"Một mô hình tuyến tính duy nhất cho toàn miền vận hành.","B":"Chuỗi tín hiệu đặt dùng để thay cho số đo đầu ra.","C":"Kinh nghiệm vận hành được diễn đạt thành luật ngôn ngữ.","D":"Một bảng giá trị chính xác của mọi tham số vật lý."},"correct":"C","explanation":"Kinh nghiệm như “nếu mực nước cao thì mở thêm van xả” có thể viết thành luật. Hàm liên thuộc giúp áp dụng luật ấy cho nhiều mức đo thực tế.","source":"43–46","stimulus":""},{"id":2,"exam":1,"calculation":false,"stem":"Khi hai mẫu sai số liên tiếp bằng nhau, thành phần nào trong PID rời rạc bằng 0 ở bước đó nếu dùng sai phân bậc nhất cho đạo hàm?","options":{"A":"Thành phần I đã tích lũy.","B":"Thành phần P.","C":"Thành phần D.","D":"Cả lệnh u của PID."},"correct":"C","explanation":"Phần D dựa vào hiệu giữa hai sai số liên tiếp. Phần P vẫn có thể khác 0 và phần I còn mang lịch sử tích lũy.","source":"70–76","stimulus":""},{"id":3,"exam":1,"calculation":false,"stem":"Một nhà máy muốn điều khiển đồng thời nhiều đại lượng có ảnh hưởng lẫn nhau. Hướng nghiên cứu nào trong mục 4.9.2 tập trung vào khó khăn đó?","options":{"A":"Điều khiển mờ đa biến.","B":"Giải mờ MOM cho một đầu ra.","C":"Chỉ tăng hệ số tích phân của một vòng đơn.","D":"Thay hàm liên thuộc tam giác bằng hình thang."},"correct":"A","explanation":"Khó khăn chính là các biến tương tác và số tổ hợp tăng khi có nhiều chiều. Đây là trọng tâm của hướng điều khiển mờ đa biến.","source":"91–94","stimulus":""},{"id":4,"exam":1,"calculation":false,"stem":"Một đầu vào nằm trong vùng mà mọi luật Mamdani đều có độ kích hoạt bằng 0. Trọng tâm cho đầu ra không xác định. Nên kiểm tra gì trước?","options":{"A":"Tọa độ phải nhất của miền đầu ra rồi chọn làm lệnh.","B":"Thứ tự viết các luật có tiền đề giống hệt nhau.","C":"Độ bao phủ của các hàm liên thuộc đầu vào và các tổ hợp luật.","D":"Số chữ số sau dấu phẩy của bộ hiển thị."},"correct":"C","explanation":"Khi mọi luật đều tắt, tập kết quả có thể bằng 0 ở mọi điểm nên mẫu số trọng tâm bằng 0. Cần tìm lý do vùng vận hành đó thiếu luật có thể đóng góp.","source":"56–60","stimulus":""},{"id":5,"exam":1,"calculation":false,"stem":"Trong mô hình T–S với nhiều luật đang hoạt động, vì sao cần chia tổng các kết luận có trọng số cho tổng mức kích hoạt?","options":{"A":"Để mọi kết luận cục bộ đều đổi thành nhãn ngôn ngữ.","B":"Để các trọng số sau chuẩn hóa có tổng bằng 1.","C":"Để mọi luật có trọng số bằng nhau.","D":"Để đầu ra chỉ còn phụ thuộc luật mạnh nhất."},"correct":"B","explanation":"Sau chuẩn hóa, mỗi kết luận đóng góp theo tỉ lệ kích hoạt của luật đó. Cách này có nghĩa khi tổng các mức kích hoạt dương.","source":"77–81","stimulus":""},{"id":6,"exam":1,"calculation":false,"stem":"Cùng một cặp số đo máy giặt và cùng một bảng luật, hai lần mô phỏng cho thời gian hơi khác nhau khi đổi từ MOM sang trọng tâm. Giải thích nào phù hợp?","options":{"A":"Hai lần chạy chắc chắn dùng những luật khác nhau.","B":"Mờ hóa bắt buộc phải tạo lại các số đo cảm biến khác nhau.","C":"Trọng tâm luôn cho thời gian dài hơn MOM.","D":"Hai cách chọn giá trị rõ khai thác những phần khác nhau của cùng tập đầu ra."},"correct":"D","explanation":"MOM nhìn các vị trí cực đại. Trọng tâm xét toàn bộ hình dạng tập kết quả. Đổi cách giải mờ có thể đổi giá trị cuối mà vẫn giữ cùng kết quả suy luận.","source":"63–69","stimulus":""},{"id":7,"exam":1,"calculation":false,"stem":"Nhiệt độ đặt của lò cố định. Khi cửa lò mở, bộ mờ đưa nhiệt độ trở về mức đặt. Theo tiêu chí tín hiệu đặt trong chương, đây là hệ nào?","options":{"A":"Hệ đa biến vì có nhiễu tác động.","B":"Hệ phi tuyến chỉ vì nhiệt độ thực đã thay đổi.","C":"Hệ điều khiển mờ tự ổn định.","D":"Hệ bám một quỹ đạo biến thiên."},"correct":"C","explanation":"Tiêu chí phân loại ở đây là sự biến đổi của giá trị đặt. Đầu ra thực vẫn có thể lệch tạm thời khi xuất hiện nhiễu.","source":"53–56","stimulus":""},{"id":8,"exam":1,"calculation":false,"stem":"Xét trích đoạn bảng luật chỉnh Kp bên dưới. Nếu e là PS và ė là NS, kết luận của luật là gì?","options":{"A":"Tăng nhẹ Kp ở bước chỉnh này.","B":"Giữ nguyên Kp ở bước chỉnh này.","C":"Đặt giá trị Kp hiện hành bằng 0.","D":"Giảm nhẹ Kp ở bước chỉnh này."},"correct":"B","explanation":"Tra hàng e = PS và cột ė = NS được ZR. Nhãn này thuộc lượng chỉnh ΔKp. Lượng chỉnh bằng 0 thì giữ Kp đang dùng.","source":"72 · Bảng 4.11","stimulus":"\u003cdiv class=\"table-scroll\">\u003ctable class=\"cue-table quiz-table\">\u003ccaption>Trích Bảng 4.11 · Kết luận là lượng chỉnh ΔKp\u003c/caption>\u003cthead>\u003ctr>\u003cth scope=\"col\">e ∖ ė\u003c/th>\u003cth scope=\"col\">NS\u003c/th>\u003cth scope=\"col\">ZR\u003c/th>\u003cth scope=\"col\">PS\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003cth scope=\"row\">NS\u003c/th>\u003ctd>PM\u003c/td>\u003ctd>PS\u003c/td>\u003ctd>ZR\u003c/td>\u003c/tr>\u003ctr>\u003cth scope=\"row\">ZR\u003c/th>\u003ctd>PS\u003c/td>\u003ctd>ZR\u003c/td>\u003ctd>NS\u003c/td>\u003c/tr>\u003ctr>\u003cth scope=\"row\">PS\u003c/th>\u003ctd>ZR\u003c/td>\u003ctd>NS\u003c/td>\u003ctd>NS\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>"},{"id":9,"exam":1,"calculation":false,"stem":"Trong ví dụ con lắc ngược, mục tiêu x₁ và x₂ cùng tiến về 0 diễn tả trạng thái vật lý nào?","options":{"A":"Lực điều khiển và khối lượng con lắc cùng bằng 0.","B":"Con lắc trở về góc cân bằng đang xét và vận tốc góc tắt dần.","C":"Xe có vị trí và vận tốc tịnh tiến đều bắt buộc bằng 0.","D":"Mọi hàm liên thuộc của các luật đều tiến về 0."},"correct":"B","explanation":"Sách dùng x₁ là góc lệch so với phương thẳng đứng và x₂ là vận tốc góc. Chỉ đưa góc qua 0 trong lúc con lắc còn chuyển động chưa đạt mục tiêu này.","source":"81–90","stimulus":""},{"id":10,"exam":1,"calculation":false,"stem":"Một luật có hai tiền đề nối bằng AND theo phép min. Tiền đề thứ nhất đã mạnh hơn tiền đề thứ hai. Nếu chỉ tăng tiếp mức thuộc của tiền đề thứ nhất, độ kích hoạt luật thay đổi thế nào?","options":{"A":"Giảm vì chênh lệch giữa hai mức thuộc tăng.","B":"Giữ nguyên vì tiền đề yếu hơn vẫn quyết định mức min.","C":"Tăng theo cùng tỉ lệ với mức thuộc thứ nhất.","D":"Tăng tới tổng hai mức thuộc."},"correct":"B","explanation":"Phép min giữ mức nhỏ hơn. Thay đổi tiền đề vốn lớn hơn chưa làm thay đổi giá trị nhỏ nhất của cặp.","source":"65–68 · đối chiếu phép AND được chỉ định","stimulus":""},{"id":11,"exam":1,"calculation":false,"stem":"Theo tiêu chí riêng của mục 4.2.2, hệ mờ có độ lệch tuyệt đối giữa k và k₀ đúng bằng ngưỡng δ. Hệ thuộc nhóm nào?","options":{"A":"Có sai số tĩnh theo tiêu chí này.","B":"Tuyến tính theo tiêu chí này.","C":"Phi tuyến theo tiêu chí này.","D":"Hệ bám theo tiêu chí này."},"correct":"B","explanation":"Điều kiện xếp nhóm tuyến tính là độ lệch nhỏ hơn hoặc bằng δ. Nhóm phi tuyến ứng với độ lệch lớn hơn δ.","source":"53–56","stimulus":""},{"id":12,"exam":1,"calculation":false,"stem":"Trong ví dụ bồn nước, e = h₀ − h và van nằm ở đường xả. Khi e âm lớn, tác động nào đưa mực nước về gần mức đặt?","options":{"A":"Mở thêm van xả để tăng lưu lượng ra.","B":"Giữ nguyên van vì sai số âm biểu thị mực nước thấp.","C":"Đóng bớt van xả để giữ thêm nước.","D":"Giảm giá trị đặt h₀ cho tới khi sai số đổi dấu."},"correct":"A","explanation":"e âm nghĩa là h thực đang cao hơn h₀. Mở thêm đường xả làm nước ra nhiều hơn và giúp h giảm.","source":"47–52","stimulus":""},{"id":13,"exam":1,"calculation":false,"stem":"Khi điều khiển, hệ nhận số đo, xác định các điều kiện đang thỏa rồi suy ra tác động. Đây là cách suy luận nào?","options":{"A":"Phản hồi vi phân.","B":"Giải mờ trọng tâm.","C":"Suy luận thuận.","D":"Suy luận ngược."},"correct":"C","explanation":"Suy luận thuận xuất phát từ dữ kiện hiện có để đi đến kết luận của luật. Suy luận ngược bắt đầu từ một giả thuyết rồi tìm các điều kiện để xác nhận nó.","source":"45–46","stimulus":""},{"id":14,"exam":1,"calculation":false,"stem":"Theo hướng điều khiển mờ thích nghi, việc nào giúp bộ điều khiển phù hợp khi đặc tính đối tượng thay đổi trong vận hành?","options":{"A":"Chỉ đo thêm đầu ra nhưng giữ cố định toàn bộ luật và tham số.","B":"Chỉ tăng số cơ cấu chấp hành trong khi giữ nguyên phép suy luận.","C":"Chỉ thay đổi tín hiệu đặt theo một lịch đã ấn định.","D":"Điều chỉnh tham số hoặc quy tắc dựa trên thông tin vận hành."},"correct":"D","explanation":"Đặc điểm thích nghi là bộ điều khiển có cơ chế thay đổi theo tình trạng của hệ. Một hệ có tín hiệu đặt thay đổi hoặc có nhiều đầu ra chưa đủ để kết luận là thích nghi.","source":"91–94","stimulus":""},{"id":15,"exam":1,"calculation":false,"stem":"Các luật T–S đều có kết luận tuyến tính hoặc affine. Vì sao ánh xạ tổng hợp vẫn có thể phi tuyến?","options":{"A":"Mỗi luật bắt buộc dùng tích phân trong phần kết luận.","B":"T–S cần dùng phép lấy cực đại để thay mọi kết luận cục bộ.","C":"Trọng số phối hợp các luật có thể thay đổi theo đầu vào.","D":"Tổng của các hàm tuyến tính với hệ số hằng luôn là phi tuyến."},"correct":"C","explanation":"Khi đầu vào đổi, không chỉ kết luận cục bộ mà cả mức tham gia của từng mô hình cũng có thể đổi. Đây là nguồn tạo tính phi tuyến của ánh xạ tổng hợp.","source":"77–81","stimulus":""},{"id":16,"exam":1,"calculation":false,"stem":"Theo nguyên tắc chỉnh định mô tả ở đầu trang 72, khi chỉ xét dấu của e(k) và e(k) dương rõ rệt, lượng chỉnh nào được đề xuất cho Kp?","options":{"A":"Đặt Kp mới bằng 0.","B":"Chọn ΔKp âm.","C":"Chọn ΔKp bằng 0.","D":"Chọn ΔKp dương."},"correct":"D","explanation":"Trong phần mô tả bằng lời, giáo trình đề xuất tăng Kp khi e(k) dương. Với câu có bảng luật hai biến, cần tra đúng ô theo cả e và tốc độ thay đổi sai số.","source":"72 · mô tả bằng lời","stimulus":""},{"id":17,"exam":1,"calculation":false,"stem":"Người thiết kế dời đỉnh của hàm tam giác “dương nhỏ” nhưng giữ nguyên nội dung mọi mệnh đề NẾU… THÌ… Phần nào của bộ điều khiển đã thay đổi?","options":{"A":"Phương pháp giải mờ ở đầu ra.","B":"Cơ sở dữ liệu của các tập mờ.","C":"Phương pháp hợp các kết luận.","D":"Cơ sở quy tắc điều khiển."},"correct":"B","explanation":"Vị trí đỉnh là tham số của hàm liên thuộc. Các luật vẫn dùng cùng tên nhãn, nhưng một số đo có thể có mức thuộc mới sau thay đổi này.","source":"43–46","stimulus":""},{"id":18,"exam":1,"calculation":false,"stem":"Trong ví dụ máy giặt dùng Max–Min, một luật có độ kích hoạt α và tập kết luận L. Tác động riêng của luật lên hàm liên thuộc L là gì?","options":{"A":"Dịch chuyển đỉnh của L sang tọa độ α trên trục phút.","B":"Thay mọi mức thuộc trong toàn miền bằng α.","C":"Tại mỗi z lấy max giữa α và mức thuộc ban đầu của L.","D":"Tại mỗi z lấy min giữa α và mức thuộc ban đầu của L."},"correct":"D","explanation":"Phép min cắt phần của hàm kết luận cao hơn α. Những điểm vốn có mức thuộc thấp hơn α giữ mức cũ.","source":"65–68 · đối chiếu phép AND được chỉ định","stimulus":""},{"id":19,"exam":1,"calculation":false,"stem":"Bộ mờ chuyển sang dùng gia số Δu khi sai số nhỏ. Để đưa lệnh điều khiển mới đến cơ cấu chấp hành, cần dùng Δu thế nào?","options":{"A":"Cộng Δu vào lệnh đang có.","B":"Nhân Δu với độ lớn của lệnh trước.","C":"Lấy Δu thay cho lệnh tuyệt đối trong mọi chu kỳ.","D":"Dùng Δu thay cho tốc độ thay đổi sai số ở đầu vào."},"correct":"A","explanation":"Gia số mô tả lượng thay đổi của lệnh. Nếu Δu âm, lệnh mới giảm so với lệnh cũ nhưng chưa chắc bản thân lệnh mới đã âm.","source":"53–54","stimulus":""},{"id":20,"exam":1,"calculation":false,"stem":"Một bộ điều khiển mờ của máy điều hòa dùng thông tin về nhiệt độ phòng và số người để điều chỉnh hoạt động. Cặp nào mô tả đúng vai trò tín hiệu?","options":{"A":"Mức làm lạnh là hàm liên thuộc, số người là luật điều khiển.","B":"Nhiệt độ là kết luận, còn mức làm lạnh là mức thuộc của nhiệt độ.","C":"Nhiệt độ và số người là dữ kiện đầu vào, mức làm lạnh là tác động.","D":"Số người là đầu ra điều khiển, còn nhiệt độ là phép giải mờ."},"correct":"C","explanation":"Các dữ kiện về căn phòng mô tả tình huống để luật lựa chọn tác động. Cần tách đại lượng cảm biến quan sát được với đại lượng thiết bị có thể điều chỉnh.","source":"91–92","stimulus":""},{"id":21,"exam":1,"calculation":false,"stem":"Trong một chu kỳ điều khiển Mamdani, thứ tự xử lý tín hiệu nào đúng?","options":{"A":"Giải mờ đầu vào → suy luận theo luật → mờ hóa đầu ra.","B":"Mờ hóa đầu vào → suy luận theo luật → giải mờ đầu ra.","C":"Mờ hóa đầu vào → giải mờ từng tiền đề → suy luận theo luật.","D":"Suy luận theo luật → mờ hóa đầu vào → giải mờ đầu ra."},"correct":"B","explanation":"Số đo được chuyển thành các mức thuộc để đánh giá tiền đề. Sau khi gộp kết luận của các luật, bộ giải mờ mới xác định lệnh rõ.","source":"44–46","stimulus":""},{"id":22,"exam":1,"calculation":false,"stem":"Trong một hệ T–S, luật thứ nhất kết luận “z = 4”, luật thứ hai kết luận “z = 2x + y”. Hai kết luận này khác nhau ở điểm nào?","options":{"A":"Luật thứ nhất có tiền đề rõ còn luật thứ hai buộc phải có tiền đề mờ.","B":"Chỉ luật thứ hai mới có mức kích hoạt phụ thuộc vào đầu vào.","C":"Luật thứ nhất cho tập mờ đầu ra còn luật thứ hai cho nhãn ngôn ngữ.","D":"Giá trị cục bộ của luật thứ hai thay đổi theo đầu vào, còn của luật thứ nhất là hằng số."},"correct":"D","explanation":"T–S cho phép kết luận hằng hoặc hàm của các biến vào. Ở cả hai dạng, mức kích hoạt vẫn do tiền đề tính riêng.","source":"77–78","stimulus":""},{"id":23,"exam":1,"calculation":false,"stem":"Vì sao bộ PID mờ thích nghi có ba bảng luật cho Kp, Ki và Kd dù các bảng đều nhận cùng cặp đầu vào?","options":{"A":"Mỗi chu kỳ chỉ có thể tính được một trong ba hệ số.","B":"Ba hệ số chi phối ba tác động khác nhau nên cùng một trạng thái có thể cần các lượng chỉnh khác nhau.","C":"Ba bảng phải có nội dung giống nhau để giữ cùng đơn vị.","D":"Mỗi bảng tương ứng với một cảm biến riêng bắt buộc trong hệ."},"correct":"B","explanation":"Các tác động tỉ lệ, tích phân và vi phân phục vụ những mục tiêu khác nhau. Cần đọc bảng của đúng tham số mà câu hỏi đang xét.","source":"70–76","stimulus":""},{"id":24,"exam":1,"calculation":false,"stem":"Một tập đầu ra đạt mức thuộc cao nhất trên cả một đoạn. Cặp phương pháp nào lần lượt chọn đầu trái và đầu phải của đoạn đó?","options":{"A":"SOM rồi LOM.","B":"Centroid rồi MOM.","C":"LOM rồi SOM.","D":"MOM rồi SOM."},"correct":"A","explanation":"SOM chọn giá trị đầu ra nhỏ nhất trong các điểm đạt cực đại, còn LOM chọn giá trị lớn nhất. Cả hai xét vị trí trên trục đầu ra.","source":"56–60","stimulus":""},{"id":25,"exam":1,"calculation":false,"stem":"Hai lần lấy mẫu có cùng sai số e dương. Ở lần đầu sai số đang giảm, ở lần sau sai số đang tăng. So với bộ chỉ nhận e, bộ mờ hai chiều có cơ sở để làm gì?","options":{"A":"Gọi hai trường hợp là cùng trạng thái vì e bằng nhau.","B":"Phân biệt hai trường hợp chỉ từ dấu của e.","C":"Cho tác động khác nhau nhờ thông tin về tốc độ thay đổi sai số.","D":"Suy ra chính xác gia tốc sai số chỉ từ giá trị e hiện tại."},"correct":"C","explanation":"Giá trị e cho biết lệch bao nhiêu, còn ė cho biết xu hướng. Hai tiền đề khác nhau có thể dẫn đến hai kết luận khác nhau.","source":"53–56","stimulus":""},{"id":26,"exam":1,"calculation":false,"stem":"Trong suy luận mờ, một quan hệ R được xây dựng từ các luật của chuyên gia. Điều gì thường có thể chuẩn bị trước khi hệ nhận mẫu đo mới?","options":{"A":"Lệnh điều khiển tức thời ứng với giá trị mới chưa biết.","B":"Độ kích hoạt thực tế của mỗi luật tại chính mẫu chưa đo.","C":"Các hàm liên thuộc và quan hệ điều khiển được xác lập từ cơ sở luật.","D":"Véc-tơ mức thuộc của chính mẫu chưa đo."},"correct":"C","explanation":"Luật và định nghĩa tập mờ có thể được tổ chức ngoại tuyến. Mức kích hoạt và lệnh cụ thể còn phụ thuộc vào tín hiệu nhận lúc vận hành.","source":"45–46","stimulus":""},{"id":27,"exam":1,"calculation":false,"stem":"Trong ví dụ máy giặt ở mục 4.4, cách chọn biến nào phản ánh trực tiếp kinh nghiệm quyết định thời gian giặt?","options":{"A":"Đầu vào là lượng bùn và lượng dầu mỡ, đầu ra là thời gian giặt.","B":"Đầu vào là thời gian giặt, đầu ra là hai mức độ bẩn.","C":"Đầu vào là lượng dầu mỡ và thời gian giặt, đầu ra là lượng bùn.","D":"Đầu vào là thời gian giặt và lượng bùn, đầu ra là lượng dầu mỡ."},"correct":"A","explanation":"Bộ mờ quan sát hai loại chất bẩn để quyết định cần giặt bao lâu. Các biến mô tả độ bẩn tạo tiền đề, còn thời gian là kết luận.","source":"63–69","stimulus":""},{"id":28,"exam":1,"calculation":false,"stem":"Sau khi quá trình quá độ kết thúc, nhiệt độ giữ đều ở một giá trị thấp hơn mức đặt. Đại lượng nào vẫn còn khác 0?","options":{"A":"Tốc độ thay đổi của nhiệt độ đặt cố định.","B":"Tốc độ thay đổi sai số tại trạng thái đã ổn định.","C":"Gia tốc của nhiệt độ thực đang giữ đều.","D":"Sai số tĩnh."},"correct":"D","explanation":"Một sai số không đổi có thể có đạo hàm bằng 0 nhưng giá trị chính nó vẫn khác 0. Độ lệch còn lại ở trạng thái xác lập là sai số tĩnh.","source":"53–56","stimulus":""},{"id":29,"exam":1,"calculation":false,"stem":"Khi bắt đầu một chu kỳ chỉnh định PID mờ trực tuyến, cặp thông tin nào được đưa vào khâu suy luận theo chương?","options":{"A":"Lệnh điều khiển quá khứ và kết quả giải mờ của chu kỳ sau.","B":"Sai số tĩnh cuối thí nghiệm và thời gian xác lập cuối cùng.","C":"Ba hệ số PID và duy nhất tín hiệu đặt.","D":"Sai số hiện tại và biến thiên của sai số."},"correct":"D","explanation":"Sai số cho biết hệ đang lệch bao nhiêu. Biến thiên của nó cho biết độ lệch đang phát triển theo hướng nào khi chọn lượng chỉnh.","source":"70–76","stimulus":""},{"id":30,"exam":1,"calculation":false,"stem":"Vì sao việc bổ sung ngày càng nhiều biến vào có thể làm thiết kế bộ điều khiển mờ khó hơn?","options":{"A":"Mỗi biến mới làm mất một đầu ra vật lý của đối tượng.","B":"Có nhiều tổ hợp tiền đề cần xây dựng và kiểm tra hơn.","C":"Các hàm liên thuộc của những biến cũ buộc phải thành hàm nhị phân.","D":"Mỗi luật chỉ còn được chứa một điều kiện."},"correct":"B","explanation":"Mỗi chiều bổ sung có thể mang nhiều nhãn. Khi phải phối hợp chúng với các nhãn hiện có, cơ sở luật và thời gian suy luận có thể tăng.","source":"53–56","stimulus":""},{"id":31,"exam":1,"calculation":false,"stem":"Sau khi tăng Kp, hệ tiến tới giá trị đặt nhanh hơn nhưng vượt quá mức đặt nhiều hơn. Nhận định nào phù hợp?","options":{"A":"Tăng Kp đã làm tốc độ lấy mẫu giảm.","B":"Đây là sự đánh đổi có thể xảy ra khi tác động tỉ lệ quá mạnh.","C":"Hệ số tỉ lệ chỉ có thể ảnh hưởng sai số tĩnh.","D":"Dấu hiệu này chứng minh tác động tích phân đã bị loại bỏ."},"correct":"B","explanation":"Kp lớn khuếch đại tác động do cùng một sai số. Đáp ứng có thể nhanh hơn nhưng dễ vọt lố, thậm chí mất ổn định nếu chỉnh quá mạnh.","source":"70–76","stimulus":""},{"id":32,"exam":1,"calculation":false,"stem":"Đã xác định cấu trúc, các biến ngôn ngữ và hàm liên thuộc của một bộ mờ. Việc nào cần làm để mỗi tình huống đầu vào được gắn với một tác động?","options":{"A":"Thiết lập các luật điều khiển rồi sắp xếp thành bảng luật.","B":"Chọn ngẫu nhiên một độ mở van cho mỗi lần lấy mẫu.","C":"Đổi đơn vị của đầu ra rồi lấy trọng tâm của miền giá trị.","D":"Chỉ chọn một nhãn đại diện cho mỗi biến rồi bỏ các nhãn khác."},"correct":"A","explanation":"Hàm liên thuộc cho biết một tình huống phù hợp với nhãn nào. Luật mới liên kết các nhãn của tiền đề với hành động đầu ra thích hợp.","source":"56–58","stimulus":""},{"id":33,"exam":1,"calculation":false,"stem":"Trong giải mờ trọng tâm rời rạc, vai trò của tổng các mức thuộc ở mẫu số là gì?","options":{"A":"Chuẩn hóa tổng các giá trị đầu ra đã nhân với mức thuộc.","B":"Đổi một số đo rõ thành nhãn ngôn ngữ.","C":"Bù tác động của thành phần vi phân.","D":"Chọn riêng nhãn có mức thuộc lớn nhất."},"correct":"A","explanation":"Chia cho tổng trọng số biến tổng có trọng số thành một giá trị trung bình. Điều kiện để thực hiện phép chia là tổng mức thuộc phải dương.","source":"56–60","stimulus":""},{"id":34,"exam":1,"calculation":false,"stem":"Trong mô hình T–S động, biểu thức ẋ = Aᵢx + Bᵢu ở kết luận luật i mô tả gì?","options":{"A":"Động học tuyến tính cục bộ ứng với vùng trạng thái của luật.","B":"Giá trị rõ duy nhất mà bộ điều khiển phát cho mọi trạng thái.","C":"Độ kích hoạt của luật i ở lớp tiền đề.","D":"Độ mở rộng của hàm liên thuộc thứ i."},"correct":"A","explanation":"Aᵢ và Bᵢ xác định cách trạng thái và đầu vào tác động lên tốc độ biến đổi trạng thái trong mô hình cục bộ.","source":"81–90","stimulus":""},{"id":35,"exam":1,"calculation":false,"stem":"Hai luật có cùng tiền đề “nếu nhiệt độ cao”. Kết luận nào đặc trưng cho Mamdani trong so sánh của chương?","options":{"A":"“Thì tốc độ quạt là cao”, với “cao” là một tập mờ.","B":"“Thì tốc độ quạt bằng một hằng số c”.","C":"“Thì tốc độ quạt bằng aT + b”, với a, b đã biết.","D":"“Thì tốc độ quạt bằng hàm affine của nhiệt độ và độ ẩm”."},"correct":"A","explanation":"Mamdani gắn kết luận với một tập mờ đầu ra. Các luật cho hằng số hoặc biểu thức số của đầu vào là dạng kết luận T–S trong chương.","source":"77–81","stimulus":""},{"id":36,"exam":1,"calculation":false,"stem":"Trong mốc ứng dụng năm 1974 nêu ở bảng lịch sử, Mamdani và cộng sự gắn với đối tượng nào?","options":{"A":"Động cơ hơi nước.","B":"Lò xi măng.","C":"Máy giặt điều chỉnh thời gian.","D":"Xe đỗ tự động."},"correct":"A","explanation":"Bảng 4.14 gắn Mamdani với điều khiển mờ động cơ hơi nước. Lò xi măng và bãi đỗ xe là những ví dụ khác trong quá trình phát triển.","source":"91–94","stimulus":""},{"id":37,"exam":1,"calculation":false,"stem":"Hai luật máy giặt cùng kết luận “giặt lâu” nhưng một luật được kích hoạt yếu hơn. Khi gộp bằng max hai bản cắt của cùng một tập L, điều gì xảy ra?","options":{"A":"Bản cắt thấp hơn luôn thay thế bản cắt cao hơn.","B":"Việc trùng tên kết luận làm cả hai luật bị loại.","C":"Hai mức kích hoạt cộng lại làm tập L cao hơn cả hai bản cắt.","D":"Bản cắt ở mức cao hơn bao trùm bản cắt ở mức thấp hơn."},"correct":"D","explanation":"Tại từng điểm, hai luật đều cắt cùng hàm L. Khi lấy max, điểm của bản cắt mạnh hơn luôn lớn hơn hoặc bằng điểm tương ứng của bản yếu hơn.","source":"63–69","stimulus":""},{"id":38,"exam":1,"calculation":false,"stem":"Trong bộ mờ hai chiều, luật có dạng “Nếu e là NS và ė là PS thì u là ZO”. Đại lượng ė trong tiền đề biểu diễn gì?","options":{"A":"Sai số tích lũy đến hiện tại.","B":"Mức thuộc của e vào tập NS.","C":"Đạo hàm của lệnh điều khiển.","D":"Tốc độ thay đổi của sai số."},"correct":"D","explanation":"e cho biết độ lệch hiện thời, còn ė cho biết độ lệch đang biến đổi thế nào. NS, PS và ZO là nhãn ngôn ngữ gán cho các đại lượng trong luật.","source":"45–46","stimulus":""},{"id":39,"exam":2,"calculation":false,"stem":"Bộ chuyển đổi A/D đã trả về một số đo nhiệt độ. Bước nào mới thực sự là mờ hóa?","options":{"A":"Đổi lệnh số thành điện áp cấp cho bộ gia nhiệt.","B":"Chọn giá trị nhiệt độ đặt trước khi lấy mẫu.","C":"Tính mức số đo thuộc các nhãn như “ấm” và “nóng”.","D":"Đổi điện áp tương tự thành một mã số."},"correct":"C","explanation":"A/D chỉ đổi dạng biểu diễn tín hiệu. Mờ hóa cần hàm liên thuộc để gắn số đo rõ với các nhãn ngôn ngữ.","source":"43–46","stimulus":""},{"id":40,"exam":2,"calculation":false,"stem":"Phát biểu nào SAI về việc chia miền đầu vào thành nhiều tập mờ hơn?","options":{"A":"Các kết luận trong bảng còn phụ thuộc vào kinh nghiệm vận hành.","B":"Cứ tăng số nhãn là các kết luận của chuyên gia sẽ chính xác hơn.","C":"Các nhãn cho phép mô tả chi tiết hơn những vùng đầu vào khác nhau.","D":"Bảng luật đầy đủ có thể phải xét thêm tổ hợp tiền đề."},"correct":"B","explanation":"Chia mịn tạo thêm khả năng mô tả. Nếu hành động gán cho một vùng sai, tăng số vùng chưa sửa được quyết định ấy.","source":"45–46, 57","stimulus":""},{"id":41,"exam":2,"calculation":false,"stem":"Một hệ dùng suy luận mờ để chỉnh hệ số, một hệ dùng suy luận mờ để điều khiển trực tiếp. Dấu hiệu nào nhận diện hệ thứ hai?","options":{"A":"Đầu ra sau giải mờ là lệnh tác động lên đối tượng.","B":"Khâu mờ chỉ chọn hệ số mới cho bộ điều khiển tỉ lệ.","C":"Bộ PID tính lệnh từ các hệ số vừa cập nhật.","D":"Kết luận mờ biểu diễn các lượng chỉnh ΔKp, ΔKi, ΔKd."},"correct":"A","explanation":"Hãy lần theo tín hiệu rời khâu mờ. Khi đó là lệnh tác động, bộ mờ điều khiển trực tiếp. Khi đó là lượng chỉnh hệ số thì còn khâu PID tính lệnh.","source":"70–73","stimulus":""},{"id":42,"exam":2,"calculation":false,"stem":"Trong cách ký hiệu bảy nhãn của chương, dãy nào được sắp từ âm lớn đến dương lớn?","options":{"A":"NB, NS, NM, ZO, PM, PS, PB.","B":"NS, NM, NB, ZO, PB, PM, PS.","C":"PB, PM, PS, ZO, NS, NM, NB.","D":"NB, NM, NS, ZO, PS, PM, PB."},"correct":"D","explanation":"Ở phía âm, NB xa 0 nhất rồi đến NM, NS. Qua nhãn không ZO (hoặc ZR trong một số bảng), phía dương đi từ PS tới PM và PB.","source":"45, 56","stimulus":""},{"id":43,"exam":2,"calculation":false,"stem":"Đề bài ghi rõ AND dùng phương pháp product cho hai tiền đề. Biểu thức nào cho độ kích hoạt của luật?","options":{"A":"Trung bình cộng hai mức thuộc.","B":"Giá trị nhỏ nhất của hai mức thuộc.","C":"Giá trị lớn nhất của hai mức thuộc.","D":"Tích hai mức thuộc."},"correct":"D","explanation":"Product là một lựa chọn cho phép AND. Muốn chọn đúng cần đọc toán tử trong đề, vì Mamdani Max–Min ở ví dụ máy giặt lại dùng min.","source":"65–68 · đối chiếu phép AND được chỉ định","stimulus":""},{"id":44,"exam":2,"calculation":false,"stem":"Một trục truyền động phải đi theo vị trí đặt biến đổi liên tục theo thời gian. Đại lượng nào đặc trưng trực tiếp cho nhiệm vụ bám?","options":{"A":"Tổng số luật được kích hoạt trong một chu kỳ.","B":"Chênh lệch giữa hai vị trí đặt liên tiếp.","C":"Chênh lệch giữa vị trí đặt và vị trí thực ở cùng thời điểm.","D":"Chênh lệch giữa hai mức thuộc lớn nhất."},"correct":"C","explanation":"Nhiệm vụ bám đòi hỏi đầu ra thực theo kịp quỹ đạo đặt. Sai lệch cần được xét giữa hai tín hiệu tương ứng tại mỗi thời điểm.","source":"53–56","stimulus":""},{"id":45,"exam":2,"calculation":false,"stem":"Trong quan hệ u = e ∘ R của ví dụ bồn nước, R biểu diễn gì?","options":{"A":"Quan hệ mờ kết hợp các quy tắc nối sai lệch mờ với tác động điều khiển.","B":"Tốc độ cập nhật của bộ chuyển đổi A/D.","C":"Vị trí cơ khí hiện hành của van xả.","D":"Giá trị rõ của mực nước mong muốn."},"correct":"A","explanation":"R mã hóa tri thức điều khiển. Phép hợp thành với véc-tơ sai lệch mờ e tạo véc-tơ kết quả u để giải mờ.","source":"47–52","stimulus":""},{"id":46,"exam":2,"calculation":false,"stem":"Tại một đầu vào, chỉ một luật T–S có mức kích hoạt dương. Sau chuẩn hóa, đầu ra toàn hệ là gì?","options":{"A":"Hoành độ cực đại của hàm liên thuộc tiền đề.","B":"Giá trị kết luận cục bộ của luật ấy tại đầu vào đang xét.","C":"Trung bình không trọng số của tất cả các kết luận.","D":"Giá trị của chính mức kích hoạt chưa chuẩn hóa."},"correct":"B","explanation":"Luật duy nhất đang hoạt động nhận trọng số chuẩn hóa bằng 1. Những luật còn lại có trọng số bằng 0.","source":"77–81","stimulus":""},{"id":47,"exam":2,"calculation":false,"stem":"Luật mờ cho ra ΔKi bằng 0 trong một chu kỳ, trong khi Ki trước đó khác 0. Sau bước cập nhật, nhận định nào đúng?","options":{"A":"Tổng sai số tích lũy được khởi tạo lại bằng 0.","B":"Sai số hiện tại bắt buộc bằng 0.","C":"Ki được đặt về 0 nên mọi tác động tích phân biến mất.","D":"Ki giữ giá trị đang có và khâu tích phân vẫn có thể hoạt động."},"correct":"D","explanation":"ΔKi là lượng thay đổi được cộng vào hệ số cũ. Giá trị 0 của lượng chỉnh không nói rằng hệ số hoặc bộ nhớ tích phân bằng 0.","source":"70–76","stimulus":""},{"id":48,"exam":2,"calculation":false,"stem":"Xét hàm Lyapunov dạng toàn phương V(x) = xᵀPx. Việc chọn P đối xứng xác định dương nhằm bảo đảm tính chất nào?","options":{"A":"Trạng thái của hệ thay đổi tuyến tính theo thời gian.","B":"Đạo hàm của V tự động âm với mọi luật điều khiển.","C":"V dương với mọi trạng thái x khác 0 và bằng 0 tại gốc.","D":"Mỗi phần tử của P đều phải mang dấu dương."},"correct":"C","explanation":"Tính xác định dương bảo đảm V có thể đo độ lệch so với cân bằng. Còn dấu của đạo hàm V phải được xét bằng động học vòng kín.","source":"81–90","stimulus":""},{"id":49,"exam":2,"calculation":false,"stem":"Hai tập kết quả có cùng một vị trí đỉnh duy nhất. Một tập có thêm phần diện tích đáng kể về bên phải đỉnh. Phương pháp nào có thể cho hai giá trị giải mờ khác nhau vì phần diện tích đó?","options":{"A":"Trọng tâm.","B":"LOM.","C":"SOM.","D":"MOM."},"correct":"A","explanation":"Trọng tâm phụ thuộc toàn bộ phân bố mức thuộc. Khi đỉnh duy nhất vẫn cùng vị trí, ba phương pháp dựa riêng vào các vị trí cực đại đều chọn vị trí đó.","source":"56–60","stimulus":""},{"id":50,"exam":2,"calculation":false,"stem":"Một luật PID mờ trả về ba nhãn PM, ZR, NS cho ΔKp, ΔKi, ΔKd theo đúng thứ tự đó. Bộ hệ số sẽ thay đổi thế nào theo kết luận của riêng luật?","options":{"A":"Tăng Kp, đặt Ki bằng 0, giảm Kd.","B":"Giữ Kp, tăng Ki, giảm Kd.","C":"Tăng Kp, giữ Ki, giảm Kd.","D":"Giảm Kp, giữ Ki, tăng Kd."},"correct":"C","explanation":"PM là dương vừa, ZR là không, NS là âm nhỏ. Các nhãn mô tả bước chỉnh của từng hệ số. ZR ở vị trí thứ hai giữ Ki ở giá trị hiện tại.","source":"72–73","stimulus":""},{"id":51,"exam":2,"calculation":false,"stem":"Một bộ T–S có các trọng số chuẩn hóa không âm. Tại một mẫu, mọi kết luận số cục bộ đều thuộc cùng một khoảng. Có thể nói gì về đầu ra tổng hợp?","options":{"A":"Đầu ra nằm trong khoảng chứa các kết luận đang tham gia.","B":"Đầu ra có thể vượt mọi kết luận chỉ vì nhiều luật cùng hoạt động.","C":"Đầu ra bằng giá trị lớn nhất của khoảng trong mọi trường hợp.","D":"Đầu ra luôn bằng trung điểm hai đầu khoảng."},"correct":"A","explanation":"Trung bình có trọng số không âm với tổng trọng số bằng 1 là tổ hợp lồi. Nó nằm giữa kết luận nhỏ nhất và lớn nhất của các luật đang tham gia.","source":"77–81","stimulus":""},{"id":52,"exam":2,"calculation":false,"stem":"Trong thiết kế điều khiển mờ T–S cho con lắc ngược, bộ điều kiện LMI được dùng chủ yếu để làm gì?","options":{"A":"Chọn thời gian lấy mẫu theo độ cao của hàm liên thuộc.","B":"Tìm hệ số phản hồi thỏa điều kiện ổn định của hệ kín.","C":"Chuyển góc đo được thành tín hiệu số ở A/D.","D":"Chọn tên các tập mờ biểu diễn góc con lắc."},"correct":"B","explanation":"LMI là bất đẳng thức ma trận tuyến tính theo các ẩn sau đổi biến. Nghiệm khả thi cho phép xác định các hệ số phản hồi gắn với phân tích ổn định.","source":"81–89","stimulus":""},{"id":53,"exam":2,"calculation":false,"stem":"Cơ sở tri thức của bộ điều khiển mờ gồm hai thành phần nào?","options":{"A":"Bộ suy luận và bộ giải mờ.","B":"Cơ sở dữ liệu và cơ sở quy tắc.","C":"Cơ sở quy tắc và bộ suy luận.","D":"Khâu mờ hóa và cơ sở dữ liệu."},"correct":"B","explanation":"Cơ sở dữ liệu mô tả các tập mờ qua hàm hoặc véc-tơ liên thuộc. Cơ sở quy tắc lưu kinh nghiệm dưới dạng các mệnh đề NẾU… THÌ… Hai phần này cung cấp thông tin cho khâu suy luận.","source":"44–46","stimulus":""},{"id":54,"exam":2,"calculation":false,"stem":"Bộ điều khiển mực nước có lệnh ra là mức thay đổi độ mở van. Khi mực nước đúng mức đặt và đã ổn định, luật trả về “mức thay đổi bằng 0”. Van sẽ thế nào?","options":{"A":"Mở hoàn toàn.","B":"Giữ độ mở hiện hành.","C":"Đưa độ mở về giữa hành trình.","D":"Đóng hoàn toàn."},"correct":"B","explanation":"Kết luận đang nói về lượng thay đổi của độ mở. Lượng thay đổi bằng 0 có thể giữ van đang mở một phần để cân bằng dòng vào và dòng ra.","source":"47–52","stimulus":""},{"id":55,"exam":2,"calculation":false,"stem":"Sau khi đã cắt các tập kết luận theo từng luật, “max” trong bước hợp của Max–Min có nghĩa gì?","options":{"A":"Chọn một luật mạnh nhất rồi bỏ toàn bộ các luật khác trên toàn miền.","B":"Chọn giá trị điều khiển lớn nhất làm đầu ra rõ.","C":"Xét từng giá trị đầu ra và lấy mức thuộc cao nhất do các luật cho tại giá trị ấy.","D":"Tính trung bình các độ cao cực đại của từng luật."},"correct":"C","explanation":"Đây là phép hợp theo từng điểm. Một luật có thể chi phối ở vùng này, luật khác chi phối ở vùng khác của miền đầu ra.","source":"65–68 · đối chiếu phép AND được chỉ định","stimulus":""},{"id":56,"exam":2,"calculation":false,"stem":"Trong sơ đồ PID mờ thích nghi, khâu mờ và bộ PID chia công việc ra sao?","options":{"A":"Khâu mờ tạo giá trị đặt, còn PID chỉ lưu bảng luật.","B":"Khâu mờ thay đối tượng, còn PID tạo các số đo cảm biến.","C":"Khâu mờ chỉnh các hệ số, bộ PID dùng hệ số hiện hành để tính lệnh u.","D":"Khâu mờ đo đầu ra, còn PID chỉ giải mờ sai số."},"correct":"C","explanation":"Kiến trúc có hai nhiệm vụ riêng biệt. Các lượng chỉnh tham số giúp PID thích nghi trong lúc vận hành, còn lệnh cuối do luật PID tạo ra.","source":"70–76","stimulus":""},{"id":57,"exam":2,"calculation":false,"stem":"Trong ba mô tả “hệ bám”, “hệ có sai số tĩnh”, “hệ mờ phi tuyến”, tiêu chí nào dùng để nhận ra riêng hệ bám?","options":{"A":"Độ lệch của tỉ số biến thiên so với giá trị kinh nghiệm.","B":"Độ lệch còn lại sau khi hết quá độ.","C":"Số biến đầu vào của bộ suy luận.","D":"Sự biến thiên của tín hiệu đặt theo thời gian."},"correct":"D","explanation":"Ở cách phân loại theo tín hiệu đặt, hệ bám phải theo một giá trị đặt biến thiên. Sai số tĩnh và mức tuyến tính thuộc những tiêu chí phân loại khác.","source":"54–56","stimulus":""},{"id":58,"exam":2,"calculation":false,"stem":"Một bộ Mamdani đã tổng hợp xong tập mờ biểu diễn độ mở van. Bộ chấp hành yêu cầu một giá trị mở cụ thể. Khâu nào còn phải thực hiện?","options":{"A":"Giải mờ tập kết quả.","B":"Tính lại sai lệch từ cảm biến đầu vào.","C":"Mờ hóa lại độ mở van.","D":"Thiết lập thêm một tiền đề cho luật."},"correct":"A","explanation":"Tập kết quả mô tả mức phù hợp của nhiều độ mở. Giải mờ chọn một giá trị rõ để tạo lệnh cho van.","source":"43–46","stimulus":""},{"id":59,"exam":2,"calculation":false,"stem":"Trong trích đoạn bảng máy giặt bên dưới, bùn ở mức vừa và dầu mỡ ở mức nhiều. Luật ứng với cặp nhãn này chọn thời gian nào?","options":{"A":"Rất lâu.","B":"Vừa.","C":"Lâu.","D":"Ngắn."},"correct":"C","explanation":"Theo tiêu đề của bảng, tìm hàng dầu mỡ nhiều rồi dò sang cột bùn vừa. Ô giao là “Lâu”. Chỉ khi cả hai đều nhiều mới tra được “Rất lâu”.","source":"65 · Bảng 4.7","stimulus":"\u003cdiv class=\"table-scroll\">\u003ctable class=\"cue-table quiz-table\">\u003ccaption>Trích Bảng 4.7 · Kết luận là thời gian giặt\u003c/caption>\u003cthead>\u003ctr>\u003cth scope=\"col\">Dầu mỡ ∖ Bùn\u003c/th>\u003cth scope=\"col\">Ít\u003c/th>\u003cth scope=\"col\">Vừa\u003c/th>\u003cth scope=\"col\">Nhiều\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003cth scope=\"row\">Vừa\u003c/th>\u003ctd>Ngắn\u003c/td>\u003ctd>Vừa\u003c/td>\u003ctd>Lâu\u003c/td>\u003c/tr>\u003ctr>\u003cth scope=\"row\">Nhiều\u003c/th>\u003ctd>Vừa\u003c/td>\u003ctd>Lâu\u003c/td>\u003ctd>Rất lâu\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>"},{"id":60,"exam":2,"calculation":false,"stem":"Khi có nhiều giá trị đầu ra rời rạc cùng đạt mức thuộc cao nhất, MOM chọn đại lượng nào?","options":{"A":"Giá trị có chỉ số nhỏ nhất trong các điểm đạt cực đại.","B":"Trung bình mọi mức thuộc trên toàn miền đầu ra.","C":"Trung bình cộng các giá trị đầu ra cùng đạt cực đại.","D":"Mức thuộc lớn nhất tính theo phần trăm."},"correct":"C","explanation":"MOM lấy trung bình các vị trí cực đại. Kết quả có cùng đơn vị với đại lượng điều khiển, chẳng hạn phút hoặc độ mở van.","source":"56–60","stimulus":""},{"id":61,"exam":2,"calculation":false,"stem":"Một bộ mờ nhận sai số, đạo hàm bậc nhất và đạo hàm bậc hai của sai số để tạo một lệnh u. Theo cách gọi ở Hình 4.5, đây là cấu trúc nào?","options":{"A":"Bộ một ngõ ra, ba chiều.","B":"Bộ hai ngõ ra, ba chiều.","C":"Bộ ba ngõ ra, một chiều.","D":"Bộ một ngõ ra, hai chiều."},"correct":"A","explanation":"“Chiều” trong hình đếm các tín hiệu đưa vào luật. Cả ba tín hiệu cùng quyết định một lệnh u nên sơ đồ vẫn chỉ có một ngõ ra.","source":"53–54","stimulus":""},{"id":62,"exam":2,"calculation":false,"stem":"Trong PID rời rạc, đâu là cách ghép đúng ba thành phần với thông tin sai số mà chúng sử dụng?","options":{"A":"P dùng sai số tích lũy, I dùng sai số hiện tại, D dùng tốc độ thay đổi sai số.","B":"P dùng tốc độ thay đổi sai số, I dùng sai số tích lũy, D dùng sai số hiện tại.","C":"P dùng sai số hiện tại, I dùng tốc độ thay đổi sai số, D dùng sai số tích lũy.","D":"P dùng sai số hiện tại, I dùng sai số tích lũy, D dùng tốc độ thay đổi sai số."},"correct":"D","explanation":"Tác động tỉ lệ phụ thuộc độ lệch lúc này. Tích phân phản ánh lịch sử sai số, còn vi phân phản ánh xu hướng biến thiên gần nhất.","source":"70–71","stimulus":""},{"id":63,"exam":2,"calculation":false,"stem":"Mốc năm 1965 trong sự phát triển của điều khiển mờ gắn với đóng góp nào?","options":{"A":"Zadeh đưa ra lý thuyết tập mờ.","B":"Takagi và Sugeno đề xuất mô hình có kết luận dạng hàm.","C":"Mamdani điều khiển động cơ hơi nước bằng luật mờ.","D":"Thiết kế bộ phản hồi PDC cho con lắc ngược trong ví dụ của chương."},"correct":"A","explanation":"Lý thuyết tập mờ của Zadeh đặt nền tảng để mô tả mức thuộc và các khái niệm ngôn ngữ. Ví dụ động cơ hơi nước là mốc ứng dụng về sau.","source":"91–94","stimulus":""},{"id":64,"exam":2,"calculation":false,"stem":"Khi một sai lệch nhỏ cùng dấu kéo dài, cơ chế nào trong bộ điều khiển giúp tiếp tục tăng tác động để khử độ lệch?","options":{"A":"Chuyển từ lấy mẫu nhanh sang lấy mẫu chậm.","B":"Chỉ lấy đạo hàm của sai số hiện tại.","C":"Tăng số nhãn cho biến sai số nhưng giữ nguyên mọi lệnh.","D":"Tích lũy sai số theo thời gian."},"correct":"D","explanation":"Với sai số hằng khác 0, đạo hàm bằng 0 trong khi tích phân tiếp tục thay đổi. Đó là cơ sở dùng tác động tích phân để giảm sai số tĩnh.","source":"53–56","stimulus":""},{"id":65,"exam":2,"calculation":false,"stem":"Một sinh viên cho rằng PID có tín hiệu phản hồi thì đương nhiên là PID mờ thích nghi. Đặc điểm nào mới xác định được cấu trúc đang xét?","options":{"A":"Tín hiệu điều khiển được tính theo chu kỳ lấy mẫu.","B":"Đầu ra đối tượng được đo và đưa về điểm so sánh.","C":"Sai số bằng hiệu giữa tín hiệu đặt và đầu ra thực.","D":"Khâu mờ dùng tình trạng sai số để cập nhật hệ số PID lúc vận hành."},"correct":"D","explanation":"Cả PID thường lẫn PID mờ thích nghi đều có thể có phản hồi và lấy mẫu. Đặc trưng ở đây là luật mờ thay đổi các hệ số của PID trong lúc điều khiển.","source":"70–73","stimulus":""},{"id":66,"exam":2,"calculation":false,"stem":"Một lò nung được mô tả bằng hai mô hình cục bộ ứng với vùng nhiệt thấp và vùng nhiệt cao. Ở miền chuyển tiếp, cách nào phù hợp với mô hình T–S?","options":{"A":"Dùng mô hình nhiệt thấp cho tới khi hai dự đoán bằng nhau rồi đổi hẳn.","B":"Luôn dùng trung bình cộng của hai dự đoán ở mọi nhiệt độ.","C":"Dùng dự đoán của mô hình thứ nhất làm đầu vào duy nhất của mô hình thứ hai.","D":"Phối hợp dự đoán của hai mô hình theo mức kích hoạt của từng vùng."},"correct":"D","explanation":"Các tiền đề xác định mức tham gia của hai vùng nhiệt. Ở miền giao, cả hai luật có thể cùng đóng góp, cho phép chuyển tiếp theo nhiệt độ đang đo.","source":"78–82","stimulus":""},{"id":67,"exam":2,"calculation":false,"stem":"Một bộ nhận nhiều tín hiệu và cần phát lệnh riêng cho hai cơ cấu chấp hành. Giáo trình nêu cách nào để vận dụng thiết kế bộ mờ một đầu ra?","options":{"A":"Đóng băng mọi biến đầu vào trừ tín hiệu đặt.","B":"Tách thành các hệ con SIMO, mỗi hệ con chỉ có một biến đầu vào.","C":"Lấy trung bình hai lệnh rồi dùng chung cho cả hai cơ cấu.","D":"Tách thành các hệ con MISO, mỗi hệ con phụ trách một đầu ra."},"correct":"D","explanation":"MISO nghĩa là nhiều đầu vào, một đầu ra. Cách tách này cho phép mỗi lệnh sử dụng những tín hiệu mà nó cần.","source":"53–56","stimulus":""},{"id":68,"exam":2,"calculation":false,"stem":"Một hệ dùng dữ liệu vận hành để mạng nơ-ron chỉnh lại các hàm liên thuộc và hỗ trợ hoàn thiện luật mờ. Hướng phát triển nào mô tả sát nhất?","options":{"A":"Điều khiển mờ chỉ tra bảng cố định.","B":"Điều khiển mờ–nơ-ron.","C":"Giải mờ theo cực đại.","D":"Điều khiển nhiều đầu ra bằng cách tách MISO."},"correct":"B","explanation":"Dấu hiệu phân biệt là dùng khả năng học của mạng nơ-ron để điều chỉnh thành phần của bộ mờ. Tách MISO đề cập cách tổ chức nhiều đầu ra.","source":"91–94","stimulus":""},{"id":69,"exam":2,"calculation":false,"stem":"Một luật T–S có kết luận z = a, trong đó a là hằng số. Khi đầu vào thay đổi nhưng vẫn còn kích hoạt luật này, đại lượng nào của riêng luật giữ nguyên?","options":{"A":"Mức kích hoạt của tiền đề.","B":"Giá trị kết luận cục bộ z của luật.","C":"Trọng số chuẩn hóa của luật trong mọi tình huống.","D":"Đầu ra tổng hợp của tất cả các luật."},"correct":"B","explanation":"Kết luận T–S bậc không là một hằng số. Sự tham gia của luật vào đầu ra toàn hệ vẫn có thể đổi thông qua mức kích hoạt.","source":"77–81","stimulus":""},{"id":70,"exam":2,"calculation":false,"stem":"Trong ví dụ máy giặt, luật có tiền đề “bùn nhiều VÀ dầu mỡ vừa”, dùng AND min. Trường hợp nào làm luật này hoàn toàn không đóng góp?","options":{"A":"Có ít nhất một trong hai tiền đề có mức thuộc bằng 0.","B":"Mức thuộc của cả hai tiền đề đều nhỏ hơn 1 nhưng dương.","C":"Hai mức thuộc bằng nhau và đều dương.","D":"Một trong hai mức thuộc nhỏ hơn mức thuộc kia."},"correct":"A","explanation":"Độ kích hoạt là mức nhỏ hơn của hai tiền đề. Nó bằng 0 khi có một điều kiện không thỏa ở bất kỳ mức nào.","source":"65–68","stimulus":""},{"id":71,"exam":2,"calculation":false,"stem":"Đồ thị hàm liên thuộc của nhãn “dương nhỏ” có sai số e trên trục ngang. Tung độ của đồ thị tại e đang đo cho biết gì?","options":{"A":"Xác suất cảm biến đo sai ở lần lấy mẫu đó.","B":"Giá trị điều khiển rõ cần gửi tới đối tượng.","C":"Mức độ sai số đó phù hợp với nhãn “dương nhỏ”.","D":"Tốc độ tăng của sai số khi qua điểm đó."},"correct":"C","explanation":"Tung độ là μ_PS(e), nhận giá trị từ 0 đến 1. Nó đánh giá mức phù hợp với một nhãn, còn lệnh điều khiển phụ thuộc vào luật và kết quả suy luận.","source":"45, 56–57","stimulus":""},{"id":72,"exam":2,"calculation":false,"stem":"Trong công thức giải mờ bằng trung bình trọng số, cặp đại lượng nào được nhân với nhau ở từng số hạng của tử số?","options":{"A":"Sai số hiện thời và tốc độ thay đổi sai số.","B":"Giá trị đầu ra ứng viên và trọng số của chính giá trị ấy.","C":"Mức thuộc cực đại và số luật có cùng kết luận.","D":"Hai kích thước miền xác định của các biến đầu vào."},"correct":"B","explanation":"Mỗi giá trị vᵢ đóng góp kᵢvᵢ. Chia tổng các đóng góp cho tổng kᵢ cho ra lệnh có cùng đơn vị với vᵢ.","source":"58–59","stimulus":""},{"id":73,"exam":2,"calculation":false,"stem":"Cơ cấu chấp hành đã chạm giới hạn nhưng sai số vẫn cùng dấu, khiến phần I tiếp tục tăng. Đây là hiện tượng nào?","options":{"A":"Tích lũy quá mức ở khâu tích phân.","B":"Suy giảm độ rộng hàm liên thuộc.","C":"Đổi dấu phản hồi tỉ lệ.","D":"Mất tín hiệu vi phân do e đổi dấu."},"correct":"A","explanation":"Lệnh thực bị giới hạn trong khi bộ tích phân vẫn cộng sai số. Lượng tích lũy lớn có thể tiếp tục tác động sau khi hệ đã tiến gần mức đặt.","source":"70–76","stimulus":""},{"id":74,"exam":2,"calculation":false,"stem":"Khi hai hàm liên thuộc “gần không” và “dương nhỏ” chồng lấn, một sai số đo được ở vùng giao có thể làm gì?","options":{"A":"Phải được làm tròn về đúng đỉnh của một nhãn trước khi suy luận.","B":"Bắt buộc nhận hai giá trị sai số rõ khác nhau.","C":"Kích hoạt đồng thời các luật sử dụng hai nhãn, nếu các điều kiện còn lại phù hợp.","D":"Chỉ kích hoạt luật chứa nhãn xuất hiện trước trong bảng."},"correct":"C","explanation":"Một giá trị rõ có thể có mức thuộc dương trong nhiều tập. Vì vậy các luật liên quan có thể cùng tham gia với những mức khác nhau.","source":"43–46","stimulus":""},{"id":75,"exam":2,"calculation":false,"stem":"Trong phương pháp PDC, luật phản hồi uᵢ = Kᵢx được ghép với luật mô hình i theo nguyên tắc nào?","options":{"A":"Mỗi lần chỉ cho phép một luật hoạt động bằng công tắc cứng.","B":"Hai luật dùng cùng tiền đề để hoạt động trong cùng vùng trạng thái.","C":"Khâu điều khiển dùng ngẫu nhiên tiền đề của vùng khác.","D":"Tất cả các Kᵢ phải là cùng một ma trận."},"correct":"B","explanation":"PDC là bù phân tán song song. Việc chia sẻ tiền đề cho phép phối hợp các bộ điều khiển cục bộ theo mức hoạt động của các vùng tương ứng.","source":"81–90","stimulus":""}],"contexts":{}};
+const LETTERS = ["A", "B", "C", "D"];
+const examSets = [1, 2].map(number => DATA.questions.filter(q => q.exam === number));
+const PAGE_SIZE = 10;
+const STORAGE_KEY = "on-tap-dieu-khien-mo-chuong-4:ly-thuyet-75-v2";
+const byId = id => document.getElementById(id);
+const tabs = byId("exam-tabs");
+const stage = byId("stage");
+const palette = byId("question-palette");
+const dialog = byId("confirmation");
+let storageAvailable = true;
+let pendingAction = null;
+
+function newAttempt() {
+  return { index: 0, answers: {}, checked: {}, submitted: false, showScore: false };
+}
+
+function getQuestions(exam) {
+  return examSets[exam];
+}
+
+function loadProgress() {
+  const fresh = { exam: 0, attempts: Array.from({ length: examSets.length }, newAttempt) };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || !Array.isArray(saved.attempts)) return fresh;
+    if (Number.isInteger(saved.exam) && saved.exam >= 0 && saved.exam < fresh.attempts.length) fresh.exam = saved.exam;
+    fresh.attempts.forEach((attempt, exam) => {
+      const previous = saved.attempts[exam];
+      if (!previous) return;
+      if (Number.isInteger(previous.index) && previous.index >= 0 && previous.index < getQuestions(exam).length) {
+        attempt.index = previous.index;
+      }
+      attempt.submitted = previous.submitted === true;
+      attempt.showScore = attempt.submitted && previous.showScore === true;
+      for (const question of getQuestions(exam)) {
+        const answer = previous.answers?.[question.id];
+        if (LETTERS.includes(answer)) {
+          attempt.answers[question.id] = answer;
+          if (previous.checked?.[question.id] === true) attempt.checked[question.id] = true;
+        }
+      }
+    });
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) storageAvailable = false;
+  }
+  return fresh;
+}
+
+const state = loadProgress();
+const active = () => state.attempts[state.exam];
+const questions = () => getQuestions(state.exam);
+const current = () => questions()[active().index];
+const shortNumber = n => String(n).padStart(2, "0");
+
+function saveProgress() {
+  if (storageAvailable) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      storageAvailable = false;
+    }
+  }
+  byId("storage-status").textContent = storageAvailable
+    ? "Tiến độ lưu trên thiết bị này"
+    : "Tiến độ chỉ lưu trong phiên này";
+}
+
+function outcome(question, attempt) {
+  const selected = attempt.answers[question.id];
+  if (!selected) return "blank";
+  if (!attempt.submitted && !attempt.checked[question.id]) return "selected";
+  return selected === question.correct ? "correct" : "wrong";
+}
+
+function totals(attempt, exam) {
+  const counts = { blank: 0, selected: 0, correct: 0, wrong: 0 };
+  for (const question of getQuestions(exam)) counts[outcome(question, attempt)]++;
+  return counts;
+}
+
+function renderTabs() {
+  tabs.innerHTML = state.attempts.map((attempt, exam) => {
+    const count = totals(attempt, exam);
+    const size = getQuestions(exam).length;
+    const status = attempt.submitted ? count.correct + "/" + size + " đúng" : (size - count.blank) + "/" + size + " đã chọn";
+    return `<button type="button" class="exam-tab" data-exam="${exam}" aria-pressed="${exam === state.exam}">
+      <span><strong>Đề ${exam + 1}</strong><small>${size} câu lý thuyết</small></span>
+      <span class="tab-count">${status}</span>
+    </button>`;
+  }).join("");
+}
+
+const statusText = { blank: "chưa chọn", selected: "đã chọn", correct: "đúng", wrong: "sai" };
+
+function questionButton(question, attempt, activeId) {
+  const result = outcome(question, attempt);
+  return `<button type="button" class="cell ${result}" data-question="${question.id}"${question.id === activeId ? ' aria-current="true"' : ''}
+    aria-label="Câu ${shortNumber(question.id)}, ${statusText[result]}">${shortNumber(question.id)}</button>`;
+}
+
+function renderPalette() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const amount = attempt.submitted ? count.correct : questions().length - count.blank;
+  const label = attempt.submitted ? "Trả lời đúng" : "Đã chọn đáp án";
+  const legend = attempt.submitted
+    ? [["correct", "Đúng"], ["wrong", "Sai"], ["blank", "Bỏ trống"]]
+    : [["blank", "Chưa chọn"], ["selected", "Đã chọn"], ["correct", "Đúng"], ["wrong", "Sai"]];
+  palette.innerHTML = `<h2>Câu hỏi · Đề ${state.exam + 1}</h2>
+    <div class="progress-caption"><span>${label}</span><strong>${amount} / ${questions().length}</strong></div>
+    <progress value="${amount}" max="${questions().length}" aria-label="${label}"></progress>
+    <nav class="grid" aria-label="Chuyển đến câu hỏi">${questions().map(q => questionButton(q, attempt, attempt.showScore ? null : current().id)).join("")}</nav>
+    <div class="legend">${legend.map(([kind, label]) => `<span><i class="swatch ${kind}" aria-hidden="true"></i>${label}</span>`).join("")}</div>
+    <div class="side-actions">
+      <button type="button" class="action primary" data-action="${attempt.submitted ? "score" : "submit"}"${attempt.showScore ? " disabled" : ""}>
+        ${attempt.submitted ? "Xem kết quả" : "Nộp bài"}
+      </button>
+      <button type="button" class="text-action" data-action="reset"${!attempt.submitted && !Object.keys(attempt.answers).length ? " disabled" : ""}>Làm lại đề</button>
+    </div>`;
+}
+
+function contextBlock(question) {
+  const cue = DATA.contexts[question.context];
+  if (!cue) return "";
+  const rows = cue.table;
+  const table = rows ? `<div class="table-scroll"><table class="cue-table" aria-label="Bảng dữ kiện chung">
+    <thead><tr>${rows[0].map(cell => `<th scope="col">${cell}</th>`).join("")}</tr></thead>
+    <tbody>${rows.slice(1).map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>` : "";
+  return `<section class="context"><h3>${cue.title}</h3><p>${cue.description}</p>${table}</section>`;
+}
+
+function answerOption(question, letter, selected, locked) {
+  const right = locked && letter === question.correct;
+  const wrong = locked && letter !== question.correct && letter === selected;
+  const css = right ? "is-correct" : wrong ? "is-wrong" : letter === selected ? "is-selected" : "";
+  const label = right ? "Đáp án đúng" : wrong ? "Bạn chọn" : "";
+  return `<label class="choice ${css}${locked ? " is-disabled" : ""}">
+    <input type="radio" name="answer-${question.id}" value="${letter}"${letter === selected ? " checked" : ""}${locked ? " disabled" : ""}>
+    <span class="letter">${letter}</span>
+    <span>${question.options[letter]}</span>
+    ${label ? `<span class="choice-tag">${label}</span>` : ""}
+  </label>`;
+}
+
+function questionMarkup(q) {
+  const attempt = active();
+  const selected = attempt.answers[q.id];
+  const locked = attempt.submitted || attempt.checked[q.id] === true;
+  const result = outcome(q, attempt);
+  const index = q.id - questions()[0].id;
+  const cue = DATA.contexts[q.context];
+  const showContext = cue && (index % PAGE_SIZE === 0 || q.id === cue.start);
+  const feedbackHeading = result === "correct" ? `Đúng · Đáp án ${q.correct}`
+    : result === "wrong" ? `Bạn chọn ${selected} · Đáp án ${q.correct}`
+      : `Câu bỏ trống · Đáp án ${q.correct}`;
+  return `<article class="question-block" id="question-${q.id}" data-question-id="${q.id}">
+    <div class="question-top">
+      <div class="question-meta"><span class="question-index">Câu ${shortNumber(q.id)} · ${index + 1}/${questions().length}</span>
+        <span class="type-label">Lý thuyết</span></div>
+      <a href="#question-palette" class="jump-link">Danh sách câu ↓</a>
+    </div>
+    ${showContext ? contextBlock(q) : ""}
+    <h2 class="stem" id="question-stem-${q.id}" tabindex="-1">${q.stem}</h2>
+    ${q.stimulus}
+    <div class="options" role="radiogroup" aria-labelledby="question-stem-${q.id}">
+      ${LETTERS.map(letter => answerOption(q, letter, selected, locked)).join("")}
+    </div>
+    ${locked ? `<section class="feedback ${result}" id="answer-feedback-${q.id}" tabindex="-1">
+      <p class="feedback-title">${feedbackHeading}</p><div class="solution">${q.explanation}<small class="question-ref">Đối chiếu giáo trình · tr. ${q.source}</small></div></section>`
+      : `<div class="question-check">
+        <button type="button" class="action primary" data-action="check"${selected ? "" : " disabled"}>Kiểm tra đáp án</button>
+      </div>`}
+  </article>`;
+}
+
+function renderQuestion() {
+  const attempt = active();
+  const start = Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, questions().length);
+  const lastPage = end === questions().length;
+  const nextAction = lastPage ? (attempt.submitted ? "score" : "submit") : "next";
+  const nextLabel = lastPage ? (attempt.submitted ? "Xem kết quả" : "Nộp bài") : "Câu tiếp theo →";
+  stage.innerHTML = questions().slice(start, end).map(questionMarkup).join("") + `
+    <div class="actions group-navigation">
+      <button type="button" class="action" data-action="prev"${start === 0 ? " disabled" : ""}>← Câu trước</button>
+      <div class="actions-right">
+        <button type="button" class="action primary" data-action="${nextAction}">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+function renderScore() {
+  const attempt = active();
+  const count = totals(attempt, state.exam);
+  const reviewSets = [["wrong", "Xem câu sai"], ["blank", "Xem câu bỏ trống"]];
+  stage.innerHTML = `<p class="question-index">Đề ${state.exam + 1} · Đã nộp bài</p>
+    <h2 class="score-title" id="score-title" tabindex="-1">Kết quả ôn tập</h2>
+    <div class="score-cards">
+      <div class="score-card correct"><strong>${count.correct} / ${questions().length}</strong>Câu đúng</div>
+      <div class="score-card wrong"><strong>${count.wrong}</strong>Câu sai</div>
+      <div class="score-card"><strong>${count.blank}</strong>Bỏ trống</div>
+    </div>
+    <button type="button" class="action primary" data-question="${questions()[0].id}">Xem lại từ câu đầu</button>
+    ${reviewSets.filter(([kind]) => count[kind]).map(([kind, title]) => `<section class="score-review">
+      <h3>${title}</h3><div class="score-nav">${questions().filter(q => outcome(q, attempt) === kind)
+        .map(q => questionButton(q, attempt, null)).join("")}</div>
+    </section>`).join("")}`;
+}
+
+function repaint(moveFocus = false) {
+  saveProgress();
+  renderTabs();
+  renderPalette();
+  if (active().showScore) renderScore();
+  else renderQuestion();
+  if (moveFocus) {
+    const target = active().showScore ? stage : byId("question-" + current().id);
+    byId(active().showScore ? "score-title" : "question-stem-" + current().id).focus({ preventScroll: true });
+    window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 14);
+  }
+}
+
+function goTo(index) {
+  const attempt = active();
+  attempt.index = Math.min(questions().length - 1, Math.max(0, index));
+  attempt.showScore = false;
+  repaint(true);
+}
+
+function ask(title, description, button, action) {
+  pendingAction = action;
+  byId("confirmation-title").textContent = title;
+  byId("confirmation-text").textContent = description;
+  byId("confirm-action").textContent = button;
+  dialog.returnValue = "cancel";
+  dialog.showModal();
+}
+
+function handleAction(action, questionId) {
+  const attempt = active();
+  switch (action) {
+    case "prev": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE - PAGE_SIZE); break;
+    case "next": goTo(Math.floor(attempt.index / PAGE_SIZE) * PAGE_SIZE + PAGE_SIZE); break;
+    case "check": {
+      const q = questions().find(question => question.id === questionId);
+      if (!q || attempt.submitted || attempt.checked[q.id] || !attempt.answers[q.id]) break;
+      attempt.index = q.id - questions()[0].id;
+      attempt.checked[q.id] = true;
+      byId("question-" + q.id).outerHTML = questionMarkup(q);
+      saveProgress();
+      renderTabs();
+      renderPalette();
+      byId("answer-feedback-" + q.id).focus({ preventScroll: true });
+      break;
+    }
+    case "score":
+      attempt.showScore = true;
+      repaint(true);
+      break;
+    case "submit": {
+      const missing = totals(attempt, state.exam).blank;
+      const submit = () => {
+        attempt.submitted = true;
+        attempt.showScore = true;
+        repaint(true);
+      };
+      if (missing) ask("Nộp bài có câu bỏ trống?", `Bạn còn ${missing} câu chưa chọn đáp án. Nộp bài để xem điểm và lời giải.`, "Nộp bài", submit);
+      else submit();
+      break;
+    }
+    case "reset":
+      ask("Làm lại đề " + (state.exam + 1) + "?", "Các đáp án và kết quả của đề này sẽ được xóa.", "Làm lại", () => {
+        state.attempts[state.exam] = newAttempt();
+        repaint(true);
+      });
+      break;
+  }
+}
+
+dialog.addEventListener("close", () => {
+  const action = pendingAction;
+  pendingAction = null;
+  if (dialog.returnValue === "confirm" && action) action();
+});
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.dataset.exam !== undefined) {
+    const exam = Number(button.dataset.exam);
+    if (exam !== state.exam) {
+      state.exam = exam;
+      repaint(true);
+    }
+  } else if (button.dataset.question !== undefined) {
+    goTo(Number(button.dataset.question) - questions()[0].id);
+  } else if (button.dataset.action) {
+    handleAction(button.dataset.action, Number(button.closest(".question-block")?.dataset.questionId));
+  }
+});
+
+stage.addEventListener("change", event => {
+  if (!event.target.matches('input[type="radio"]')) return;
+  const block = event.target.closest(".question-block");
+  if (!block) return;
+  const attempt = active();
+  const q = questions().find(question => question.id === Number(block.dataset.questionId));
+  if (!q || attempt.submitted || attempt.checked[q.id]) return;
+  attempt.index = q.id - questions()[0].id;
+  attempt.answers[q.id] = event.target.value;
+  for (const option of block.querySelectorAll(".choice")) {
+    option.classList.toggle("is-selected", option.contains(event.target));
+  }
+  block.querySelector('[data-action="check"]').disabled = false;
+  saveProgress();
+  renderTabs();
+  renderPalette();
+});
+
+let scrollPending = false;
+window.addEventListener("scroll", () => {
+  if (scrollPending || active().showScore) return;
+  scrollPending = true;
+  requestAnimationFrame(() => {
+    scrollPending = false;
+    const blocks = Array.from(stage.querySelectorAll(".question-block"));
+    if (!blocks.length) return;
+    let visible = blocks[0];
+    for (const block of blocks) {
+      if (block.getBoundingClientRect().top > Math.min(180, window.innerHeight / 4)) break;
+      visible = block;
+    }
+    const index = Number(visible.dataset.questionId) - questions()[0].id;
+    if (index !== active().index) {
+      active().index = index;
+      saveProgress();
+      renderPalette();
+    }
+  });
+}, { passive: true });
+
+repaint();
+</script>
+</body>
+</html>
