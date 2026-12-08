@@ -1,38 +1,35 @@
-
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ôn tập trắc nghiệm</title>
-<style>
-body {
-  font-family: Arial;
-  background: #f1f5f9;
-  padding: 20px;
-}
-h1 { text-align: center; color: #1d4ed8; }
-a {
-  display: block;
-  background: white;
-  padding: 18px;
-  margin: 12px 0;
-  border-radius: 12px;
-  color: #1d4ed8;
-  text-decoration: none;
-  font-weight: bold;
-  box-shadow: 0 2px 6px #ddd;
-}
-</style>
-</head>
-<body>
-<h1>ÔN TẬP TRẮC NGHIỆM</h1>
-<a href="Quiz_Chuong_1_75_cau_ly_thuyet_2_de.html">Chương 1</a>
-<a href="Quiz_Chuong_2_75_cau_ly_thuyet_2_de.html">Chương 2</a>
-<a href="Quiz_Chuong_3_75_cau_ly_thuyet_2_de%20(1).html">Chương 3</a>
-<a href="Quiz_Chuong_4_75_cau_ly_thuyet_2_de.html">Chương 4</a>
-<a href="Quiz_Chuong_5_Dieu_khien_mo_thich_nghi_3_de.html">Chương 5</a>
-<a href="Quiz_Chuong_6_Mang_no_ron_3_de.html">Chương 6</a>
-<a href="Quiz_Chuong_7_Mang_no_ron_3_de.html">Chương 7</a>
-</body>
-</html>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#315bd6"><title>500 câu trắc nghiệm – Hệ thống điều khiển thông minh</title><style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#68758b;--line:#e4e9f2;--brand:#315bd6;--brand2:#6b52d9;--good:#16865b;--bad:#c43d4b;--soft:#eef2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+a{color:inherit;text-decoration:none}.wrap{max-width:1040px;margin:auto;padding:24px 18px 110px}
+.hero{background:linear-gradient(125deg,#183a91,#4e50b8 65%,#7252c9);color:#fff;border-radius:24px;padding:28px 26px;margin:8px 0 22px;box-shadow:0 12px 30px #304d9c22}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.hero h1{font-size:clamp(25px,5vw,36px);line-height:1.18;margin:8px 0}.hero p{margin:8px 0 0;color:#e6eaff;max-width:720px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px}
+.back{color:var(--brand);font-weight:700}.meta{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.chapter{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:.18s;box-shadow:0 5px 18px #17203308}
+.chapter:hover{transform:translateY(-2px);box-shadow:0 10px 25px #17203312}
+.num{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--brand);font-weight:900}
+.chapter h2{font-size:18px;margin:12px 0 6px}.chapter p{font-size:13px;color:var(--muted);min-height:40px;margin:0 0 14px}.chapter .range{font-size:12px;color:var(--muted);font-weight:700}
+.open{display:inline-flex;background:var(--brand);color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:800}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:16px}
+.progressbox{flex:1;min-width:180px}.progresslabel{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}.bar{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:20px}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.btn-primary{background:var(--brand);color:#fff}.btn-light{background:#f0f3fa;color:#34415a}.btn-danger{background:#fff0f1;color:var(--bad)}
+select,input[type=search]{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;color:var(--ink)}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:13px 0;scroll-margin-top:16px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.qnum{font-size:12px;color:var(--brand);font-weight:900;white-space:nowrap}.qtext{font-weight:700;margin:2px 0 14px;white-space:normal}
+.opts{display:grid;gap:8px}.opt{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;transition:.12s;background:#fff}
+.opt:hover{border-color:#a9b9ee;background:#fafbff}.opt input{margin:4px 0 0;accent-color:var(--brand);flex:0 0 auto}.opt .letter{font-weight:900;color:var(--brand);min-width:19px}.opt.selected{border-color:var(--brand);background:#f4f6ff}
+.opt.correct{border-color:#4bb58a;background:#effaf5}.opt.wrong{border-color:#e28a91;background:#fff4f4}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.mark{background:transparent;color:var(--muted);padding:6px 8px}.mark.on{color:#a56a00;background:#fff6dc}
+.feedback{font-size:13px;font-weight:800;margin-top:10px}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.result{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.result.show{display:block}.score{font-size:34px;font-weight:900;color:var(--brand)}.result p{margin:4px 0;color:var(--muted)}
+.navnums{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 20px}.navnums button{width:36px;height:34px;padding:0;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:11px}.navnums button.done{background:#e9f7f1;color:var(--good);border-color:#c2ead8}.navnums button.flag{box-shadow:inset 0 -3px #e2a72d}.navnums button.wrongnum{background:#fff0f1;color:var(--bad);border-color:#f1c7cb}
+.empty{background:#fff;border:1px dashed #cbd3e2;border-radius:14px;padding:24px;text-align:center;color:var(--muted)}
+.sticky{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 16px;z-index:5}.stickyin{max-width:1040px;margin:auto;display:flex;justify-content:space-between;gap:10px;align-items:center}.sticky small{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin:18px 2px}.searchrow{display:flex;gap:8px;flex-wrap:wrap}.searchrow input{flex:1;min-width:180px}
+@media(max-width:600px){.wrap{padding:12px 12px 112px}.hero{padding:22px 18px;border-radius:18px}.qcard{padding:14px}.toolbar{padding:10px}.stickyin{align-items:center}.sticky small{font-size:11px}.sticky button{padding:10px 12px}.qfoot{align-items:flex-start}}
+</style></head><body><main class="wrap">
+<section class="hero"><div class="eyebrow">Ngân hàng câu hỏi ôn thi</div><h1>500 câu trắc nghiệm</h1><p>Hệ thống điều khiển thông minh • Chương 1–7 • 4 lựa chọn mỗi câu</p></section>
+<div class="topline"><div class="meta">Chọn chương để bắt đầu ôn tập. Đáp án lấy từ bảng đáp án cuối tài liệu PDF.</div><div class="meta">Tổng cộng <b>500 câu</b></div></div><section class="grid"><a class="chapter" href="chuong-1.html"><span class="num">1</span><h2>Chương 1: Giới thiệu</h2><p>Khái niệm điều khiển thông minh, AI, AC, OR và ứng dụng</p><div class="range">Câu 1–40 • 40 câu</div><div style="margin-top:14px"><span class="open">Vào ôn tập →</span></div></a><a class="chapter" href="chuong-2.html"><span class="num">2</span><h2>Chương 2: Hệ chuyên gia</h2><p>Cơ sở tri thức, suy luận và phân loại hệ chuyên gia</p><div class="range">Câu 41–85 • 45 câu</div><div style="margin-top:14px"><span class="open">Vào ôn tập →</span></div></a><a class="chapter" href="chuong-3.html"><span class="num">3</span><h2>Chương 3: Cơ sở lý thuyết điều khiển mờ</h2><p>Tập mờ, hàm liên thuộc, toán tử và Max–Min</p><div class="range">Câu 86–150 • 65 câu</div><div style="margin-top:14px"><span class="open">Vào ôn tập →</span></div></a><a class="chapter" href="chuong-4.html"><span class="num">4</span><h2>Chương 4: Điều khiển mờ</h2><p>Cấu trúc FLC, giải mờ, luật mờ, PID mờ, T-S và LMI</p><div class="range">Câu 151–260 • 110 câu</div><div style="margin-top:14px"><span class="open">Vào ôn tập →</span></div></a><a class="chapter" href="chuong-5.html"><span class="num">5</span><h2>Chương 5: Điều khiển mờ thích nghi</h2><p>Xấp xỉ, thích nghi trực tiếp/gián tiếp, Lyapunov và robot</p><div class="range">Câu 261–345 • 85 câu</div><div style="margin-top:14px"><span class="open">Vào ôn tập →</span></div></a><a class="chapter" href="chuong-6.html"><span class="num">6</span><h2>Chương 6: Cơ sở lý thuyết của mạng nơ-ron</h2><p>Cấu trúc mạng, học có/không giám sát, Hebb và Delta</p><div class="range">Câu 346–410 • 65 câu</div><div style="margin-top:14px"><span class="open">Vào ôn tập →</span></div></a><a class="chapter" href="chuong-7.html"><span class="num">7</span><h2>Chương 7: Mạng nơ-ron điển hình</h2><p>Nơ-ron đơn, BP, RBF, Gaussian, gradient và động lượng</p><div class="range">Câu 411–500 • 90 câu</div><div style="margin-top:14px"><span class="open">Vào ôn tập →</span></div></a></section><p class="note">Nội dung câu hỏi và lựa chọn được giữ theo PDF. Sau khi nộp bài, website hiển thị đáp án đúng theo bảng đáp án cuối file. Tiến độ được lưu trên trình duyệt của thiết bị.</p></main></body></html>
